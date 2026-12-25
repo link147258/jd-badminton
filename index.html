@@ -131,10 +131,10 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 
 <h2>6. 聲明與個資</h2>
 <div class="t">
-1. 超出標定磅數、質量差、明顯損傷、拍釘損壞或正常穿線中損壞，<b style="color:#fca5a5">風險顧客自負，費用照常收取</b>。<br>
-2. 預設 SZ 穿線法。<br>
-3. <b style="color:#fca5a5">安全下機視為完成</b>，取拍請檢查，離店後概不負責。<br>
-4. 本店保有最終解釋權。<br><br>
+1. 球拍超出標定磅數、質量差、明顯損傷、拍釘損壞，或在正常穿線中損壞的球拍，<b style="color:#fca5a5">球拍和球線損壞風險顧客自負，費用照常收取</b>。<br>
+2. 默認 SZ 穿線法。<br>
+3. <b style="color:#fca5a5">安全下機視為完成穿線服務</b>，取拍請檢查、離店後拍、線概不負責。<br>
+4. 以上內容本店保有最絡解釋權，委托服務即視為同意上述所有條款。<br><br>
 <b>個資告知：</b>蒐集姓名、電話、LINE ID 僅用於預約與集點，不提供第三方，可請求查詢更正刪除。
 <div style="margin-top:10px"><label><input type="checkbox" id="agree" style="width:auto;margin-right:6px" onchange="upd()">我已閱讀並同意上述聲明與個資告知</label></div>
 </div>
@@ -332,6 +332,20 @@ async function submitOrder(){
 
   document.getElementById('out').textContent=lines.join('\n');
   document.getElementById('modal').classList.add('on');
+
+  if(S.user?.userId){
+    try{
+      await fetch('/api/notify',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          lineUserId:S.user.userId,
+          text:`【南部焦點羽球】已收到您的預約\n\n${lines.join('\n')}\n\n店家確認接單後會再通知您。`
+        })
+      });
+    }catch(e){console.warn('LINE 通知失敗',e);}
+  }
+
   btn.textContent='送出預約';btn.disabled=false;
 }
 function copyOut(){navigator.clipboard.writeText(document.getElementById('out').textContent).then(()=>alert('已複製'));}
