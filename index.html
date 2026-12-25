@@ -2,535 +2,231 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#111827">
-<title>南部焦點羽球 JDBadminton 穿線預約</title>
-
-<!-- ===== 這裡填入你的三個值 ===== -->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>南部焦點羽球 JDBadminton</title>
 <script>
-window.APP_CONFIG = {
-  SUPABASE_URL: 'https://pjztarywnndfzifvpbty.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE',
-  LIFF_ID: '2013414450-aZWM7KNS'
-};
+window.CFG={SUPABASE_URL:'https://pjztarywnndfzifvpbty.supabase.co',SUPABASE_ANON_KEY:'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE',LIFF_ID:'2013414450-aZWM7KNS'};
 </script>
-<!-- ================================ -->
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-
 <style>
-  :root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#f59e0b;--danger:#ef4444;--ok:#22c55e;}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding-bottom:110px;}
-  header{position:sticky;top:0;z-index:10;background:#111827ee;backdrop-filter:blur(10px);padding:14px 16px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;}
-  header h1{font-size:17px;margin:0;font-weight:700}
-  header small{color:var(--muted);font-size:11px}
-  main{padding:14px 14px 0}
-  section{margin-bottom:22px}
-  h2{font-size:14px;color:var(--accent);margin:0 0 10px;letter-spacing:.5px}
-  .brand{margin-bottom:14px}
-  .brand-name{font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600}
-  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-  .item{background:var(--card);border:1.5px solid transparent;border-radius:12px;padding:10px;cursor:pointer;transition:.15s;}
-  .item:active{transform:scale(.98)}
-  .item.selected{border-color:var(--accent);background:#2a220f}
-  .item .model{font-size:13px;font-weight:700}
-  .item .meta{font-size:11px;color:var(--muted);margin-top:2px}
-  .item .price{font-size:14px;color:var(--danger);font-weight:800;margin-top:6px}
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
-  .field{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px}
-  .field label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
-  .field input[type=number],.field input[type=text],.field input[type=tel],.field select{
-    width:100%;background:var(--card2);border:1px solid #ffffff18;color:var(--text);
-    border-radius:8px;padding:10px;font-size:15px;outline:none;
-  }
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .warn{background:#3b1d1d;border:1px solid var(--danger);color:#fecaca;border-radius:10px;padding:10px;font-size:12px;margin-top:8px;display:none}
-  .warn.show{display:block}
-  .addon{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px;border:1.5px solid transparent;cursor:pointer}
-  .addon.selected{border-color:var(--accent);background:#2a220f}
-  .addon .l{font-size:13px}
-  .addon .p{font-size:13px;color:var(--danger);font-weight:700}
-  .terms{background:var(--card);border-radius:12px;padding:12px;font-size:12px;color:#cbd5e1;line-height:1.7}
-  .terms b{color:#fca5a5}
-  .checkline{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:13px}
-  .checkline input{margin-top:2px;width:18px;height:18px;accent-color:var(--accent)}
-  .bottombar{position:fixed;left:0;right:0;bottom:0;background:#111827f5;backdrop-filter:blur(10px);border-top:1px solid #ffffff18;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;}
-  .total small{display:block;font-size:11px;color:var(--muted)}
-  .total .amt{font-size:20px;font-weight:800;color:var(--accent)}
-  button.submit{flex:1;background:var(--accent);color:#111;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;}
-  button.submit:disabled{background:#475569;color:#94a3b8}
-  .modal{position:fixed;inset:0;background:#000000cc;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
-  .modal.show{display:flex}
-  .modal-box{background:var(--card);border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:80vh;overflow:auto}
-  .modal-box h3{margin:0 0 12px;font-size:16px}
-  .summary{font-size:13px;line-height:1.9;color:#e2e8f0;white-space:pre-wrap;background:var(--card2);border-radius:10px;padding:12px;font-family:ui-monospace,monospace}
-  .modal-btns{display:flex;gap:10px;margin-top:14px}
-  .modal-btns button{flex:1;padding:12px;border-radius:10px;border:none;font-size:14px;font-weight:700;cursor:pointer}
-  .btn-copy{background:var(--ok);color:#052e16}
-  .btn-close{background:#334155;color:#e2e8f0}
-  .memberbox{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid #f59e0b55}
-  .memberbox .title{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:4px}
-  .memberbox .desc{font-size:12px;color:#cbd5e1;line-height:1.6}
-  .loadmsg{font-size:12px;color:var(--muted);padding:8px 0}
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#0f172a;color:#f1f5f9;padding:0 14px 110px}
+header{position:sticky;top:0;background:#111827ee;padding:14px 0;border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:17px;margin:0}h2{font-size:14px;color:#f59e0b;margin:20px 0 10px}
+small,.muted{color:#94a3b8;font-size:11px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.i,.a,.f{background:#1e293b;border-radius:12px;padding:12px;border:1.5px solid transparent;cursor:pointer}
+.i.sel,.a.sel{border-color:#f59e0b;background:#2a220f}
+.i b{font-size:13px}.i span{font-size:11px;color:#94a3b8;display:block;margin-top:2px}
+.i em{font-style:normal;font-size:14px;color:#ef4444;font-weight:800;display:block;margin-top:6px}
+.a{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px}
+.a em{font-style:normal;color:#ef4444;font-weight:700}
+input,select{width:100%;box-sizing:border-box;background:#273449;border:1px solid #ffffff18;color:#f1f5f9;border-radius:8px;padding:10px;font-size:15px;margin-top:6px}
+label{font-size:12px;color:#94a3b8}
+.warn{background:#3b1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:10px;padding:10px;font-size:12px;margin-top:8px;display:none}
+.warn.on{display:block}
+.t{background:#1e293b;border-radius:12px;padding:12px;font-size:12px;line-height:1.7}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#111827f5;padding:12px 14px;display:flex;gap:12px;align-items:center;border-top:1px solid #ffffff18}
+.bar div{font-size:20px;font-weight:800;color:#f59e0b}
+button{flex:1;background:#f59e0b;color:#111;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:800}
+button:disabled{background:#475569;color:#94a3b8}
+#modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px}
+#modal.on{display:flex}
+.box{background:#1e293b;border-radius:16px;padding:18px;max-width:420px;width:100%}
+pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;border-radius:10px;padding:12px}
 </style>
 </head>
 <body>
+<header><div><h1>南部焦點羽球 JDBadminton</h1><small>穿線預約・到店付款・未稅價</small></div><div class="muted" style="text-align:right">台南市新營區<br>新進路10號</div></header>
 
-<header>
-  <div>
-    <h1>南部焦點羽球 JDBadminton</h1>
-    <small>穿線預約・到店付款・未稅價</small>
-  </div>
-  <div style="font-size:11px;color:var(--muted);text-align:right">台南市新營區<br>新進路10號</div>
-</header>
-
-<main>
-  <section>
-    <h2>1. 顧客資訊</h2>
-    <div class="field">
-      <label>姓名（必填）</label>
-      <input type="text" id="custName" placeholder="例：陳小明">
-    </div>
-    <div class="row2">
-      <div class="field">
-        <label>電話（必填）</label>
-        <input type="tel" id="custPhone" placeholder="09xxxxxxxx" inputmode="tel">
-      </div>
-      <div class="field">
-        <label>LINE ID（選填）</label>
-        <input type="text" id="custLine" placeholder="例：abc123">
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>2. 球拍與磅數</h2>
-    <div class="row2">
-      <div class="field">
-        <label>球拍品牌（必填）</label>
-        <select id="racketBrand">
-          <option value="">請選擇品牌</option>
-          <option>YONEX</option>
-          <option>VICTOR 勝利</option>
-          <option>LI-NING 李寧</option>
-          <option>MIZUNO 美津濃</option>
-          <option>GOSEN 高神</option>
-          <option>KAWASAKI</option>
-          <option>KUMPOO 薰風</option>
-          <option>FLEET</option>
-          <option>JMGPRO 擊破</option>
-          <option>其他</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>球拍型號（必填）</label>
-        <input type="text" id="racketModel" placeholder="例：Astrox 99 Pro">
-      </div>
-    </div>
-    <div class="row2">
-      <div class="field">
-        <label>直線磅數</label>
-        <input type="number" id="vTension" min="15" max="35" step="0.5" value="24" inputmode="decimal">
-      </div>
-      <div class="field">
-        <label>橫線磅數</label>
-        <input type="number" id="hTension" min="15" max="35" step="0.5" value="24" inputmode="decimal">
-      </div>
-    </div>
-    <div class="field">
-      <label>穿線法（必填）</label>
-      <select id="stringMethod">
-        <option value="SZ 穿線法" selected>SZ 穿線法（預設）</option>
-        <option value="四結穿線法">四結穿線法</option>
-        <option value="兩結穿線法">兩結穿線法</option>
-        <option value="YONEX 原廠穿線法">YONEX 原廠穿線法</option>
-        <option value="張人穿線法（GOSEN）">張人穿線法（GOSEN）</option>
-        <option value="其他">其他（請於備註說明）</option>
-      </select>
-    </div>
-    <div class="field" id="methodNoteWrap" style="display:none">
-      <label>穿線法備註</label>
-      <input type="text" id="methodNote" placeholder="請輸入指定穿線法或要求">
-    </div>
-    <div class="warn" id="tensionWarn">
-      ⚠️ 磅數超過 28 磅：依店家規範需二次確認，且球拍與球線損壞風險由顧客自負，費用照常收取。
-    </div>
-  </section>
-
-  <section>
-    <h2>3. 選擇線材</h2>
-    <div id="stringList"><div class="loadmsg">線材載入中...</div></div>
-
-    <div class="addon" id="selfString" onclick="toggleSelf()">
-      <div class="l">自備線（只收穿線費 $200，不計集點）</div>
-      <div class="p">$200</div>
-    </div>
-
-    <div id="selfStringFields" style="display:none">
-      <div class="row2">
-        <div class="field">
-          <label>自備線品牌（必填）</label>
-          <input type="text" id="selfBrand" placeholder="例：YONEX">
-        </div>
-        <div class="field">
-          <label>自備線型號（必填）</label>
-          <input type="text" id="selfModel" placeholder="例：BG65">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>4. 其他服務（可多選）</h2>
-    <div id="addonList"><div class="loadmsg">加購項目載入中...</div></div>
-  </section>
-
-  <section>
-    <h2>5. 穿線集點（店內線 10 送 1）</h2>
-    <div class="memberbox">
-      <div class="title">目前累計：<span id="pointsNow">0</span> / 10 次</div>
-      <div class="desc">
-        ・僅限使用<b>店內線材</b>之穿線服務計次，自備線與加購項目不列入。<br>
-        ・集滿 10 次，下次使用店內線穿線可折抵一次（以該次線材＋穿線費為準）。<br>
-        ・本次訂單：<span id="pointsGain">0</span> 次（送出後由店家確認入帳）。
-      </div>
-    </div>
-    <div class="checkline" style="margin-top:0">
-      <input type="checkbox" id="redeem" onchange="update()">
-      <span>本次使用 10 送 1 折抵（需累計滿 10 次，現場店家核對）</span>
-    </div>
-  </section>
-
-  <section>
-    <h2>6. 服務聲明與個資告知</h2>
-    <div class="terms">
-      1. 球拍超出標定磅數、質量差、明顯損傷、拍釘損壞，或在正常穿線中損壞的球拍，<b>球拍和球線損壞風險顧客自負，費用照常收取</b>。<br>
-      2. 預設 SZ 穿線法。<br>
-      3. <b>安全下機視為完成穿線服務</b>，取拍請檢查，離店後拍、線概不負責。<br>
-      4. 以上內容本店保有最終解釋權，委託服務即視為同意上述所有條款。<br><br>
-      <b>個資蒐集告知：</b>南部焦點羽球為提供穿線預約、工單管理與集點核銷，蒐集您的姓名、電話、LINE ID。資料僅供本店服務使用，不提供第三方，期間至服務完成後合理保存。您可請求查詢、更正或刪除；不提供將無法完成線上預約。
-    </div>
-    <label class="checkline">
-      <input type="checkbox" id="agree">
-      <span>我已閱讀並同意服務聲明與個資蒐集告知</span>
-    </label>
-  </section>
-</main>
-
-<div class="bottombar">
-  <div class="total">
-    <small>預估總額（未稅／到店付款）</small>
-    <div class="amt" id="totalAmt">$0</div>
-  </div>
-  <button class="submit" id="submitBtn" disabled onclick="submitOrder()">送出預約</button>
+<h2>1. 顧客資訊</h2>
+<div class="f"><label>姓名（必填）</label><input id="name" placeholder="陳小明"></div>
+<div class="g">
+  <div class="f"><label>電話（必填）</label><input id="phone" type="tel" placeholder="09xxxxxxxx"></div>
+  <div class="f"><label>LINE ID（選填）</label><input id="line" placeholder="abc123"></div>
 </div>
 
-<div class="modal" id="modal">
-  <div class="modal-box">
-    <h3>預約成功</h3>
-    <div class="summary" id="summaryText"></div>
-    <div class="modal-btns">
-      <button class="btn-copy" onclick="copySummary()">複製摘要</button>
-      <button class="btn-close" onclick="closeModal()">關閉</button>
-    </div>
+<h2>2. 球拍與磅數</h2>
+<div class="g">
+  <div class="f"><label>品牌（必填）</label><select id="rBrand"><option value="">請選擇</option><option>YONEX</option><option>VICTOR 勝利</option><option>LI-NING 李寧</option><option>MIZUNO 美津濃</option><option>GOSEN 高神</option><option>KAWASAKI</option><option>KUMPOO 薰風</option><option>FLEET</option><option>JMGPRO 擊破</option><option>其他</option></select></div>
+  <div class="f"><label>型號（必填）</label><input id="rModel" placeholder="Astrox 99 Pro"></div>
+</div>
+<div class="g">
+  <div class="f"><label>直線磅數</label><input id="vT" type="number" step="0.5" value="24"></div>
+  <div class="f"><label>橫線磅數</label><input id="hT" type="number" step="0.5" value="24"></div>
+</div>
+<div class="f"><label>穿線法</label>
+  <select id="method">
+    <option>SZ 穿線法（預設）</option><option>四結穿線法</option><option>兩結穿線法</option><option>YONEX 原廠穿線法</option><option>張人穿線法（GOSEN）</option><option>其他</option>
+  </select>
+</div>
+<div class="f" id="mNote" style="display:none"><label>穿線法備註</label><input id="note" placeholder="請輸入"></div>
+<div class="warn" id="warn">⚠️ 磅數超過 28 磅，需店家二次確認，球拍與球線損壞風險自負，費用照常收取。</div>
+
+<h2>3. 選擇線材</h2>
+<div class="muted" style="margin-bottom:6px">VICTOR 勝利</div>
+<div class="g">
+  <div class="i" data-b="VICTOR 勝利" data-m="VBS-61" data-g="0.61" data-p="380" onclick="pickString(this)"><b>VBS-61</b><span>0.61mm</span><em>$380</em></div>
+  <div class="i" data-b="VICTOR 勝利" data-m="VBS-63" data-g="0.63" data-p="350" onclick="pickString(this)"><b>VBS-63</b><span>0.63mm</span><em>$350</em></div>
+  <div class="i" data-b="VICTOR 勝利" data-m="VBS-66N" data-g="0.66" data-p="330" onclick="pickString(this)"><b>VBS-66N</b><span>0.66mm</span><em>$330</em></div>
+  <div class="i" data-b="VICTOR 勝利" data-m="VBS-69N" data-g="0.69" data-p="330" onclick="pickString(this)"><b>VBS-69N</b><span>0.69mm</span><em>$330</em></div>
+</div>
+<div class="muted" style="margin-bottom:6px">LI-NING 李寧</div>
+<div class="g">
+  <div class="i" data-b="LI-NING 李寧" data-m="No. 1" data-g="0.65" data-p="330" onclick="pickString(this)"><b>No. 1</b><span>0.65mm</span><em>$330</em></div>
+  <div class="i" data-b="LI-NING 李寧" data-m="N65" data-g="0.65" data-p="330" onclick="pickString(this)"><b>N65</b><span>0.65mm</span><em>$330</em></div>
+  <div class="i" data-b="LI-NING 李寧" data-m="L67" data-g="0.67" data-p="280" onclick="pickString(this)"><b>L67</b><span>0.67mm</span><em>$280</em></div>
+</div>
+<div class="muted" style="margin-bottom:6px">GOSEN 高神</div>
+<div class="g">
+  <div class="i" data-b="GOSEN 高神" data-m="RYZONIC58" data-g="0.58" data-p="360" onclick="pickString(this)"><b>RYZONIC58</b><span>0.58mm</span><em>$360</em></div>
+  <div class="i" data-b="GOSEN 高神" data-m="RYZONIC65" data-g="0.65" data-p="330" onclick="pickString(this)"><b>RYZONIC65</b><span>0.65mm</span><em>$330</em></div>
+</div>
+<div class="muted" style="margin-bottom:6px">JMGPRO 擊破</div>
+<div class="g">
+  <div class="i" data-b="JMGPRO 擊破" data-m="X58" data-g="0.58" data-p="280" onclick="pickString(this)"><b>X58</b><span>0.58mm</span><em>$280</em></div>
+  <div class="i" data-b="JMGPRO 擊破" data-m="X65(麻花)" data-g="0.65" data-p="280" onclick="pickString(this)"><b>X65(麻花)</b><span>0.65mm</span><em>$280</em></div>
+  <div class="i" data-b="JMGPRO 擊破" data-m="P68" data-g="0.68" data-p="230" onclick="pickString(this)"><b>P68</b><span>0.68mm</span><em>$230</em></div>
+  <div class="i" data-b="JMGPRO 擊破" data-m="X69" data-g="0.69" data-p="280" onclick="pickString(this)"><b>X69</b><span>0.69mm</span><em>$280</em></div>
+</div>
+<div class="muted" style="margin-bottom:6px">100+ 百加</div>
+<div class="g">
+  <div class="i" data-b="100+ 百加" data-m="ZS-T9" data-g="0.68" data-p="275" onclick="pickString(this)"><b>ZS-T9</b><span>0.68mm</span><em>$275</em></div>
+  <div class="i" data-b="100+ 百加" data-m="ZS-T7" data-g="0.66" data-p="230" onclick="pickString(this)"><b>ZS-T7</b><span>0.66mm</span><em>$230</em></div>
+  <div class="i" data-b="100+ 百加" data-m="ZS-T6" data-g="0.66" data-p="210" onclick="pickString(this)"><b>ZS-T6</b><span>0.66mm</span><em>$210</em></div>
+  <div class="i" data-b="100+ 百加" data-m="ZS-T3" data-g="0.70" data-p="190" onclick="pickString(this)"><b>ZS-T3</b><span>0.70mm</span><em>$190</em></div>
+</div>
+<div class="muted" style="margin-bottom:6px">集益</div>
+<div class="g">
+  <div class="i" data-b="集益" data-m="PA-2055" data-g="0.68" data-p="200" onclick="pickString(this)"><b>PA-2055</b><span>0.68mm</span><em>$200</em></div>
+</div>
+
+<div class="a" id="selfBtn" onclick="toggleSelf()"><span>自備線（只收穿線費 $200，不計集點）</span><em>$200</em></div>
+<div id="selfFields" style="display:none">
+  <div class="g">
+    <div class="f"><label>自備線品牌（必填）</label><input id="selfB" placeholder="YONEX"></div>
+    <div class="f"><label>自備線型號（必填）</label><input id="selfM" placeholder="BG65"></div>
   </div>
 </div>
+
+<h2>4. 其他服務（可多選）</h2>
+<div class="a" data-n="球拍拍釘全更換" data-p="200" onclick="this.classList.toggle('sel');upd()"><span>球拍拍釘全更換</span><em>+$200</em></div>
+<div class="a" data-n="球拍加厚拍釘全更換" data-p="400" onclick="this.classList.toggle('sel');upd()"><span>球拍加厚拍釘全更換</span><em>+$400</em></div>
+<div class="a" data-n="去底膠（加透明收縮膜）" data-p="20" onclick="this.classList.toggle('sel');upd()"><span>去底膠（加透明收縮膜）</span><em>+$20</em></div>
+<div class="a" data-n="畫 LOGO 圖" data-p="50" onclick="this.classList.toggle('sel');upd()"><span>畫 LOGO 圖</span><em>+$50</em></div>
+<div class="a" data-n="加急加收" data-p="200" onclick="this.classList.toggle('sel');upd()"><span>加急加收</span><em>+$200</em></div>
+
+<h2>5. 集點（店內線 10 送 1）</h2>
+<div class="t">目前累計：<b id="pts">0</b> / 10 次<br>・僅店內線計次，自備線與加購不算。<br>・滿 10 次下次折抵一次線材費。<br>・本次：<b id="gain">0</b> 次
+<div style="margin-top:10px"><label><input type="checkbox" id="redeem" style="width:auto;margin-right:6px" onchange="upd()">本次使用 10 送 1 折抵（現場核對）</label></div></div>
+
+<h2>6. 聲明與個資</h2>
+<div class="t">
+1. 超出標定磅數、質量差、明顯損傷、拍釘損壞或正常穿線中損壞，<b style="color:#fca5a5">風險顧客自負，費用照常收取</b>。<br>
+2. 預設 SZ 穿線法。<br>
+3. <b style="color:#fca5a5">安全下機視為完成</b>，取拍請檢查，離店後概不負責。<br>
+4. 本店保有最終解釋權。<br><br>
+<b>個資告知：</b>蒐集姓名、電話、LINE ID 僅用於預約與集點，不提供第三方，可請求查詢更正刪除。
+<div style="margin-top:10px"><label><input type="checkbox" id="agree" style="width:auto;margin-right:6px" onchange="upd()">我已閱讀並同意上述聲明與個資告知</label></div>
+</div>
+
+<div class="bar"><div id="total">$0</div><button id="submit" disabled onclick="submitOrder()">送出預約</button></div>
+
+<div id="modal"><div class="box"><h3>預約成功</h3><pre id="out"></pre>
+<div style="display:flex;gap:10px;margin-top:12px"><button style="background:#22c55e;color:#052e16" onclick="copyOut()">複製摘要</button><button style="background:#334155;color:#fff" onclick="document.getElementById('modal').classList.remove('on')">關閉</button></div></div></div>
 
 <script>
-let supabase = null;
-try {
-  if (window.supabase && window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL !== '你的 Project URL') {
-    supabase = window.supabase.createClient(window.APP_CONFIG.SUPABASE_URL, window.APP_CONFIG.SUPABASE_ANON_KEY);
-  }
-} catch(e) { console.error(e); }
+let db=null;
+try{if(window.supabase&&window.CFG&&CFG.SUPABASE_URL.startsWith('http'))db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);}catch(e){}
+let S={str:null,self:false,pts:0,user:null};
 
-const strings = [
-  {brand:'VICTOR 勝利', model:'VBS-61', gauge:'0.61', price:380, color:'#93c5fd'},
-  {brand:'VICTOR 勝利', model:'VBS-63', gauge:'0.63', price:350, color:'#fde68a'},
-  {brand:'VICTOR 勝利', model:'VBS-66N', gauge:'0.66', price:330, color:'#fde68a'},
-  {brand:'VICTOR 勝利', model:'VBS-69N', gauge:'0.69', price:330, color:'#86efac'},
-  {brand:'LI-NING 李寧', model:'No. 1', gauge:'0.65', price:330, color:'#fde68a'},
-  {brand:'LI-NING 李寧', model:'N65', gauge:'0.65', price:330, color:'#fde68a'},
-  {brand:'LI-NING 李寧', model:'L67', gauge:'0.67', price:280, color:'#fde68a'},
-  {brand:'GOSEN 高神', model:'RYZONIC58', gauge:'0.58', price:360, color:'#93c5fd'},
-  {brand:'GOSEN 高神', model:'RYZONIC65', gauge:'0.65', price:330, color:'#86efac'},
-  {brand:'JMGPRO 擊破', model:'X58', gauge:'0.58', price:280, color:'#93c5fd'},
-  {brand:'JMGPRO 擊破', model:'X65(麻花)', gauge:'0.65', price:280, color:'#fde68a'},
-  {brand:'JMGPRO 擊破', model:'P68', gauge:'0.68', price:230, color:'#86efac'},
-  {brand:'JMGPRO 擊破', model:'X69', gauge:'0.69', price:280, color:'#86efac'},
-  {brand:'100+ 百加', model:'ZS-T9', gauge:'0.68', price:275, color:'#fdba74'},
-  {brand:'100+ 百加', model:'ZS-T7', gauge:'0.66', price:230, color:'#fdba74'},
-  {brand:'100+ 百加', model:'ZS-T6', gauge:'0.66', price:210, color:'#fdba74'},
-  {brand:'100+ 百加', model:'ZS-T3', gauge:'0.70', price:190, color:'#fdba74'},
-  {brand:'集益', model:'PA-2055', gauge:'0.68', price:200, color:'#fdba74'}
-];
-
-const addons = [
-  {id:'grommet', name:'球拍拍釘全更換', price:200},
-  {id:'grommetThick', name:'球拍加厚拍釘全更換', price:400},
-  {id:'overgrip', name:'去底膠（加透明收縮膜）', price:20},
-  {id:'logo', name:'畫 LOGO 圖', price:50},
-  {id:'urgent', name:'加急加收', price:200}
-];
-
-let state = {string:null, selfString:false, addons:new Set(), points:0, lineUser:null};
-
-function renderStrings(){
-  const grouped = {};
-  strings.forEach(s=>{ (grouped[s.brand] ||= []).push(s); });
-  const stringList = document.getElementById('stringList');
-  stringList.innerHTML = '';
-  Object.entries(grouped).forEach(([brand, items])=>{
-    const wrap = document.createElement('div');
-    wrap.className = 'brand';
-    wrap.innerHTML = `<div class="brand-name">${brand}</div><div class="grid"></div>`;
-    const grid = wrap.querySelector('.grid');
-    items.forEach(s=>{
-      const el = document.createElement('div');
-      el.className = 'item';
-      el.dataset.model = s.model;
-      el.innerHTML = `
-        <div class="model"><span class="dot" style="background:${s.color}"></span>${s.model}</div>
-        <div class="meta">線徑 ${s.gauge}mm</div>
-        <div class="price">$${s.price}</div>`;
-      el.onclick = ()=>selectString(s.model);
-      grid.appendChild(el);
-    });
-    stringList.appendChild(wrap);
-  });
+function pickString(el){
+  S.self=false;document.getElementById('selfBtn').classList.remove('sel');
+  document.getElementById('selfFields').style.display='none';
+  document.querySelectorAll('.i').forEach(x=>x.classList.remove('sel'));
+  el.classList.add('sel');
+  S.str={b:el.dataset.b,m:el.dataset.m,g:el.dataset.g,p:+el.dataset.p};
+  upd();
 }
-
-function renderAddons(){
-  const addonList = document.getElementById('addonList');
-  addonList.innerHTML = '';
-  addons.forEach(a=>{
-    const el = document.createElement('div');
-    el.className = 'addon';
-    el.dataset.id = a.id;
-    el.innerHTML = `<div class="l">${a.name}</div><div class="p">+$${a.price}</div>`;
-    el.onclick = ()=>{
-      if(state.addons.has(a.id)) state.addons.delete(a.id);
-      else state.addons.add(a.id);
-      el.classList.toggle('selected');
-      update();
-    };
-    addonList.appendChild(el);
-  });
+function toggleSelf(){
+  S.self=!S.self;
+  if(S.self){S.str=null;document.querySelectorAll('.i').forEach(x=>x.classList.remove('sel'));
+    document.getElementById('selfBtn').classList.add('sel');
+    document.getElementById('selfFields').style.display='block';}
+  else{document.getElementById('selfBtn').classList.remove('sel');
+    document.getElementById('selfFields').style.display='none';}
+  upd();
 }
+function addons(){const a=[];document.querySelectorAll('.a.sel[data-n]').forEach(e=>a.push({n:e.dataset.n,p:+e.dataset.p}));return a;}
+function total(){
+  let t=0;
+  if(S.self)t+=200;else if(S.str)t+=S.str.p;
+  addons().forEach(a=>t+=a.p);
+  if(document.getElementById('redeem').checked&&S.str&&!S.self)t-=S.str.p;
+  return Math.max(t,0);
+}
+function upd(){
+  document.getElementById('pts').textContent=S.pts;
+  document.getElementById('gain').textContent=(S.str&&!S.self)?1:0;
+  if(!(S.pts>=10&&S.str&&!S.self))document.getElementById('redeem').checked=false;
+  document.getElementById('total').textContent='$'+total();
+  const v=+document.getElementById('vT').value||0,h=+document.getElementById('hT').value||0;
+  document.getElementById('warn').classList.toggle('on',v>28||h>28);
+  const m=document.getElementById('method').value;
+  document.getElementById('mNote').style.display=m==='其他'?'block':'none';
+  const okStr=S.self||S.str;
+  const okSelf=!S.self||(document.getElementById('selfB').value.trim()&&document.getElementById('selfM').value.trim());
+  const okName=document.getElementById('name').value.trim();
+  const okPhone=/^[0-9+\-\s]{8,}$/.test(document.getElementById('phone').value.trim());
+  const okR=document.getElementById('rBrand').value&&document.getElementById('rModel').value.trim();
+  const okM=m!=='其他'||document.getElementById('note').value.trim();
+  document.getElementById('submit').disabled=!(okStr&&okSelf&&okName&&okPhone&&okR&&okM&&document.getElementById('agree').checked&&v>0&&h>0);
+}
+['name','phone','line','rModel','vT','hT','note','selfB','selfM'].forEach(id=>document.getElementById(id).addEventListener('input',upd));
+['rBrand','method'].forEach(id=>document.getElementById(id).addEventListener('change',upd));
+document.getElementById('agree').addEventListener('change',upd);
 
 async function initLIFF(){
   try{
-    if(!window.liff || !window.APP_CONFIG) return;
-    await liff.init({liffId: window.APP_CONFIG.LIFF_ID});
+    if(!window.liff||!CFG.LIFF_ID||CFG.LIFF_ID==='你的 LIFF ID')return;
+    await liff.init({liffId:CFG.LIFF_ID});
     if(liff.isLoggedIn()){
-      const p = await liff.getProfile();
-      state.lineUser = p;
-      document.getElementById('custName').value = p.displayName || '';
-      if(supabase){
-        const {data} = await supabase.from('customers').select('*').eq('line_user_id', p.userId).maybeSingle();
-        if(data){
-          document.getElementById('custName').value = data.name || p.displayName || '';
-          document.getElementById('custPhone').value = data.phone || '';
-          document.getElementById('custLine').value = data.line_id || '';
-        }
+      const p=await liff.getProfile();S.user=p;
+      document.getElementById('name').value=p.displayName||'';
+      if(db){const{data}=await db.from('customers').select('*').eq('line_user_id',p.userId).maybeSingle();
+        if(data){document.getElementById('name').value=data.name||p.displayName;
+          document.getElementById('phone').value=data.phone||'';
+          document.getElementById('line').value=data.line_id||'';
+          if(data.phone){const{data:pt}=await db.from('customer_points').select('balance').eq('phone',data.phone).maybeSingle();S.pts=pt?.balance||0;}}
       }
-      update();
+      upd();
     }
-  }catch(e){
-    console.warn('LIFF 未初始化', e);
-  }
+  }catch(e){console.warn(e);}
 }
-
-async function loadPoints(phone){
-  if(!phone || !supabase) return 0;
-  const {data} = await supabase.from('customer_points').select('balance').eq('phone', phone).maybeSingle();
-  return data?.balance || 0;
-}
-
-function renderPoints(){
-  document.getElementById('pointsNow').textContent = state.points;
-  const hasStoreString = !!state.string && !state.selfString;
-  document.getElementById('pointsGain').textContent = hasStoreString ? 1 : 0;
-  const redeem = document.getElementById('redeem');
-  if(!(state.points >= 10 && hasStoreString)) redeem.checked = false;
-}
-
-function selectString(model){
-  state.selfString = false;
-  document.getElementById('selfString').classList.remove('selected');
-  document.getElementById('selfStringFields').style.display = 'none';
-  state.string = strings.find(s=>s.model===model);
-  document.querySelectorAll('#stringList .item').forEach(el=>{
-    el.classList.toggle('selected', el.dataset.model===model);
-  });
-  update();
-}
-
-function toggleSelf(){
-  state.selfString = !state.selfString;
-  if(state.selfString){
-    state.string = null;
-    document.querySelectorAll('#stringList .item').forEach(el=>el.classList.remove('selected'));
-    document.getElementById('selfString').classList.add('selected');
-    document.getElementById('selfStringFields').style.display = 'block';
-  } else {
-    document.getElementById('selfString').classList.remove('selected');
-    document.getElementById('selfStringFields').style.display = 'none';
-  }
-  update();
-}
-
-function getTotal(){
-  let total = 0;
-  if(state.selfString) total += 200;
-  else if(state.string) total += state.string.price;
-  addons.forEach(a=>{ if(state.addons.has(a.id)) total += a.price; });
-  const redeem = document.getElementById('redeem');
-  if(redeem && redeem.checked && state.string && !state.selfString){
-    total -= state.string.price;
-  }
-  return Math.max(total, 0);
-}
-
-function update(){
-  renderPoints();
-  document.getElementById('totalAmt').textContent = '$' + getTotal();
-  const v = parseFloat(document.getElementById('vTension').value)||0;
-  const h = parseFloat(document.getElementById('hTension').value)||0;
-  const warn = (v>28 || h>28);
-  document.getElementById('tensionWarn').classList.toggle('show', warn);
-
-  const hasString = state.selfString || state.string;
-  const selfBrandOk = !state.selfString || document.getElementById('selfBrand').value.trim().length>0;
-  const selfModelOk = !state.selfString || document.getElementById('selfModel').value.trim().length>0;
-
-  const nameOk = document.getElementById('custName').value.trim().length>0;
-  const phoneOk = /^[0-9+\-\s]{8,}$/.test(document.getElementById('custPhone').value.trim());
-  const brandOk = document.getElementById('racketBrand').value.trim().length>0;
-  const modelOk = document.getElementById('racketModel').value.trim().length>0;
-  const methodVal = document.getElementById('stringMethod').value;
-  const methodOk = methodVal && (methodVal!=='其他' || document.getElementById('methodNote').value.trim().length>0);
-  document.getElementById('methodNoteWrap').style.display = (methodVal==='其他') ? 'block' : 'none';
-
-  document.getElementById('submitBtn').disabled =
-    !(hasString && selfBrandOk && selfModelOk && document.getElementById('agree').checked && v>0 && h>0 && nameOk && phoneOk && brandOk && modelOk && methodOk);
-}
-
-['custName','custPhone','custLine','racketModel','methodNote','selfBrand','selfModel'].forEach(id=>{
-  document.getElementById(id).addEventListener('input', async e=>{
-    if(id==='custPhone') state.points = await loadPoints(e.target.value.trim());
-    update();
-  });
-});
-['racketBrand','stringMethod'].forEach(id=>{
-  document.getElementById(id).addEventListener('change', update);
-});
-document.getElementById('vTension').addEventListener('input', update);
-document.getElementById('hTension').addEventListener('input', update);
-document.getElementById('agree').addEventListener('change', update);
 
 async function submitOrder(){
-  if(!supabase){ alert('Supabase 尚未設定，請先填入金鑰'); return; }
-  const btn = document.getElementById('submitBtn');
-  btn.disabled = true; btn.textContent = '送出中...';
-
-  const v = parseFloat(document.getElementById('vTension').value);
-  const h = parseFloat(document.getElementById('hTension').value);
-  const brand = document.getElementById('racketBrand').value;
-  const model = document.getElementById('racketModel').value.trim();
-  const name = document.getElementById('custName').value.trim();
-  const phone = document.getElementById('custPhone').value.trim();
-  const lineId = document.getElementById('custLine').value.trim() || null;
-  const methodVal = document.getElementById('stringMethod').value;
-  const methodNote = document.getElementById('methodNote').value.trim() || null;
-  const redeem = document.getElementById('redeem').checked;
-  const over = (v>28 || h>28);
-  const orderNo = '3D-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(Math.random()*900+100);
-
-  const selfBrand = document.getElementById('selfBrand').value.trim();
-  const selfModel = document.getElementById('selfModel').value.trim();
-
-  let customerId = null;
-  const lineUserId = state.lineUser?.userId || null;
-  if(lineUserId){
-    const {data} = await supabase.from('customers').upsert({
-      line_user_id: lineUserId, name, phone, line_id: lineId
-    }, {onConflict:'line_user_id'}).select().maybeSingle();
-    customerId = data?.id;
-  } else {
-    const {data} = await supabase.from('customers').insert({name, phone, line_id: lineId}).select().maybeSingle();
-    customerId = data?.id;
-  }
-
-  const orderPayload = {
-    order_no: orderNo,
-    customer_id: customerId,
-    racket_brand: brand,
-    racket_model: model,
-    v_tension: v,
-    h_tension: h,
-    string_method: methodVal==='其他' ? `其他：${methodNote}` : methodVal,
-    method_note: methodNote,
-    self_string: state.selfString,
-    is_store_string: !!state.string && !state.selfString,
-    subtotal: getTotal(),
-    over_28_confirmed: over,
-    redeem_point: redeem,
-    status: 'pending'
-  };
-  const {data: order, error} = await supabase.from('orders').insert(orderPayload).select().maybeSingle();
-  if(error){ alert('送出失敗：' + error.message); btn.disabled=false; btn.textContent='送出預約'; return; }
-
-  const chosen = addons.filter(a=>state.addons.has(a.id));
-  if(chosen.length){
-    await supabase.from('order_addons').insert(
-      chosen.map(a=>({order_id: order.id, addon_id: a.id, price_snapshot: a.price}))
-    );
-  }
-
-  const stringLine = state.selfString
-    ? `【線材】自備線：${selfBrand} ${selfModel}（穿線費 $200，不計集點）`
-    : `【線材】${state.string.brand} ${state.string.model}（${state.string.gauge}mm）$${state.string.price}`;
-
-  const lines = [
-    `【工單號】${orderNo}`,
-    `【店家】南部焦點羽球 JDBadminton`,
-    `【顧客】${name}`,
-    `【電話】${phone}`,
-    `【LINE】${lineId || '（未填）'}`,
-    `【球拍】${brand} ${model}`,
-    `【直線】${v} 磅 / 【橫線】${h} 磅`,
-    `【穿線法】${methodVal==='其他' ? '其他：'+methodNote : methodVal}`,
-    stringLine,
-    chosen.length ? `【加購】\n- ` + chosen.map(a=>`${a.name} +$${a.price}`).join('\n- ') : '',
-    redeem ? `【集點】使用 10 送 1 折抵一次（現場核對）` : (state.string && !state.selfString ? `【集點】本次 +1 次（限店內線）` : `【集點】自備線不計次`),
-    `【總額】$${getTotal()}（未稅／到店付款）`,
-    over ? `⚠️ 磅數超過 28 磅，需店家二次確認，損壞風險自負。` : '',
-    `【狀態】待店家確認接單`,
-    `請將此摘要傳送至 LINE 官方帳號完成預約。`
-  ].filter(Boolean);
-
-  document.getElementById('summaryText').textContent = lines.join('\n');
-  document.getElementById('modal').classList.add('show');
-  btn.textContent = '送出預約';
-  btn.disabled = false;
+  if(!db){alert('請先填入 Supabase 金鑰');return;}
+  const btn=document.getElementById('submit');btn.disabled=true;btn.textContent='送出中...';
+  const v=+document.getElementById('vT').value,h=+document.getElementById('hT').value;
+  const brand=document.getElementById('rBrand').value,model=document.getElementById('rModel').value.trim();
+  const name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim();
+  const line=document.getElementById('line').value.trim()||null;
+  const m=document.getElementById('method').value,note=document.getElementById('note').value.trim()||null;
+  const over=v>28||h>28,redeem=document.getElementById('redeem').checked;
+  const no='3D-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.floor(Math.random()*900+100);
+  let cid=null;
+  if(S.user?.userId){const{data}=await db.from('customers').upsert({line_user_id:S.user.userId,name,phone,line_id:line},{onConflict:'line_user_id'}).select().maybeSingle();cid=data?.id;}
+  else{const{data}=await db.from('customers').insert({name,phone,line_id:line}).select().maybeSingle();cid=data?.id;}
+  const{data:o,error}=await db.from('orders').insert({order_no:no,customer_id:cid,racket_brand:brand,racket_model:model,v_tension:v,h_tension:h,string_method:m==='其他'?`其他：${note}`:m,method_note:note,self_string:S.self,is_store_string:!!S.str&&!S.self,subtotal:total(),over_28_confirmed:over,redeem_point:redeem,status:'pending'}).select().maybeSingle();
+  if(error){alert('送出失敗：'+error.message);btn.disabled=false;btn.textContent='送出預約';return;}
+  const lines=[`工單號：${no}`,`店家：南部焦點羽球 JDBadminton`,`顧客：${name}`,`電話：${phone}`,`LINE：${line||'未填'}`,`球拍：${brand} ${model}`,`磅數：直 ${v} / 橫 ${h}`,`穿線法：${m==='其他'?'其他：'+note:m}`,S.self?`線材：自備線 ${document.getElementById('selfB').value.trim()} ${document.getElementById('selfM').value.trim()}（$200，不計點）`:`線材：${S.str.b} ${S.str.m} ${S.str.g}mm $${S.str.p}`,addons().length?'加購：'+addons().map(a=>`${a.n} +$${a.p}`).join('、'):'',redeem?'集點：使用 10 送 1 折抵':'',`總額：$${total()}（未稅／到店付款）`,over?'⚠️ 超過 28 磅，需二次確認':''].filter(Boolean);
+  document.getElementById('out').textContent=lines.join('\n');
+  document.getElementById('modal').classList.add('on');
+  btn.textContent='送出預約';btn.disabled=false;
 }
+function copyOut(){navigator.clipboard.writeText(document.getElementById('out').textContent).then(()=>alert('已複製'));}
 
-function closeModal(){ document.getElementById('modal').classList.remove('show'); }
-function copySummary(){
-  const txt = document.getElementById('summaryText').textContent;
-  navigator.clipboard.writeText(txt).then(()=>alert('已複製，請貼到 LINE 傳送給店家。'))
-    .catch(()=>alert('複製失敗，請手動長按選取。'));
-}
-
-renderStrings();
-renderAddons();
-update();
-initLIFF().then(update);
+upd();initLIFF();
 </script>
 </body>
 </html>
