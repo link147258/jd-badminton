@@ -279,17 +279,22 @@ async function submitOrder(){
   const no='3D-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.floor(Math.random()*900+100);
 
   let cid=null;
-  if(S.user?.userId){const{data}=await db.from('customers').upsert({line_user_id:S.user.userId,name,phone,line_id:line},{onConflict:'line_user_id'}).select().maybeSingle();cid=data?.id;}
-  else{const{data}=await db.from('customers').insert({name,phone,line_id:line}).select().maybeSingle();cid=data?.id;}
+  if(S.user?.userId){
+    const{data}=await db.from('customers').upsert({line_user_id:S.user.userId,name,phone,line_id:line},{onConflict:'line_user_id'}).select().maybeSingle();
+    cid=data?.id;
+  }else{
+    const{data}=await db.from('customers').insert({name,phone,line_id:line}).select().maybeSingle();
+    cid=data?.id;
+  }
 
-  const {data:o,error}=await db.from('orders').insert({
+  const {error}=await db.from('orders').insert({
     order_no:no,customer_id:cid,racket_brand:brand,racket_model:model,
     v_tension:v,h_tension:h,
     string_method:m==='其他'?`其他：${note}`:m,
     method_note:[note,color?`線色:${color}`:''].filter(Boolean).join(' / ')||null,
     self_string:S.self,is_store_string:!!S.str&&!S.self,
     subtotal:total(),over_28_confirmed:over,redeem_point:redeem,status:'pending'
-  }).select().maybeSingle();
+  });
 
   if(error){alert('送出失敗：'+error.message);btn.disabled=false;btn.textContent='送出預約';return;}
 
