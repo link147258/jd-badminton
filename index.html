@@ -65,6 +65,7 @@
   .memberbox{background:var(--card);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid #f59e0b55}
   .memberbox .title{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:4px}
   .memberbox .desc{font-size:12px;color:#cbd5e1;line-height:1.6}
+  .loadmsg{font-size:12px;color:var(--muted);padding:8px 0}
 </style>
 </head>
 <body>
@@ -152,7 +153,7 @@
 
   <section>
     <h2>3. 選擇線材</h2>
-    <div id="stringList"></div>
+    <div id="stringList"><div class="loadmsg">線材載入中...</div></div>
 
     <div class="addon" id="selfString" onclick="toggleSelf()">
       <div class="l">自備線（只收穿線費 $200，不計集點）</div>
@@ -175,7 +176,7 @@
 
   <section>
     <h2>4. 其他服務（可多選）</h2>
-    <div id="addonList"></div>
+    <div id="addonList"><div class="loadmsg">加購項目載入中...</div></div>
   </section>
 
   <section>
@@ -236,7 +237,12 @@ const SUPABASE_ANON_KEY = '你的 anon public key';
 const LIFF_ID = '你的 LIFF ID';
 /* ============================ */
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let supabase = null;
+try {
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+} catch(e) {
+  console.error('Supabase 初始化失敗', e);
+}
 
 const strings = [
   {brand:'VICTOR 勝利', model:'VBS-61', gauge:'0.61', price:380, color:'#93c5fd'},
@@ -269,6 +275,50 @@ const addons = [
 
 let state = {string:null, selfString:false, addons:new Set(), points:0, lineUser:null};
 
+/* ===== 先渲染線材與加購（不依賴 Supabase / LIFF，確保一定看得到） ===== */
+function renderStrings(){
+  const grouped = {};
+  strings.forEach(s=>{ (grouped[s.brand] ||= []).push(s); });
+  const stringList = document.getElementById('stringList');
+  stringList.innerHTML = '';
+  Object.entries(grouped).forEach(([brand, items])=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'brand';
+    wrap.innerHTML = `<div class="brand-name">${brand}</div><div class="grid"></div>`;
+    const grid = wrap.querySelector('.grid');
+    items.forEach(s=>{
+      const el = document.createElement('div');
+      el.className = 'item';
+      el.dataset.model = s.model;
+      el.innerHTML = `
+        <div class="model"><span class="dot" style="background:${s.color}"></span>${s.model}</div>
+        <div class="meta">線徑 ${s.gauge}mm</div>
+        <div class="price">$${s.price}</div>`;
+      el.onclick = ()=>selectString(s.model);
+      grid.appendChild(el);
+    });
+    stringList.appendChild(wrap);
+  });
+}
+
+function renderAddons(){
+  const addonList = document.getElementById('addonList');
+  addonList.innerHTML = '';
+  addons.forEach(a=>{
+    const el = document.createElement('div');
+    el.className = 'addon';
+    el.dataset.id = a.id;
+    el.innerHTML = `<div class="l">${a.name}</div><div class="p">+$${a.price}</div>`;
+    el.onclick = ()=>{
+      if(state.addons.has(a.id)) state.addons.delete(a.id);
+      else state.addons.add(a.id);
+      el.classList.toggle('selected');
+      update();
+    };
+    addonList.appendChild(el);
+  });
+}
+
 async function initLIFF(){
   try{
     await liff.init({liffId: LIFF_ID});
@@ -276,11 +326,13 @@ async function initLIFF(){
       const p = await liff.getProfile();
       state.lineUser = p;
       document.getElementById('custName').value = p.displayName || '';
-      const {data} = await supabase.from('customers').select('*').eq('line_user_id', p.userId).maybeSingle();
-      if(data){
-        document.getElementById('custName').value = data.name || p.displayName || '';
-        document.getElementById('custPhone').value = data.phone || '';
-        document.getElementById('custLine').value = data.line_id || '';
+      if(supabase){
+        const {data} = await supabase.from('customers').select('*').eq('line_user_id', p.userId).maybeSingle();
+        if(data){
+          document.getElementById('custName').value = data.name || p.displayName || '';
+          document.getElementById('custPhone').value = data.phone || '';
+          document.getElementById('custLine').value = data.line_id || '';
+        }
       }
       update();
     }
@@ -290,7 +342,7 @@ async function initLIFF(){
 }
 
 async function loadPoints(phone){
-  if(!phone) return 0;
+  if(!phone || !supabase) return 0;
   const {data} = await supabase.from('customer_points').select('balance').eq('phone', phone).maybeSingle();
   return data?.balance || 0;
 }
@@ -302,43 +354,6 @@ function renderPoints(){
   const redeem = document.getElementById('redeem');
   if(!(state.points >= 10 && hasStoreString)) redeem.checked = false;
 }
-
-const grouped = {};
-strings.forEach(s=>{ (grouped[s.brand] ||= []).push(s); });
-const stringList = document.getElementById('stringList');
-Object.entries(grouped).forEach(([brand, items])=>{
-  const wrap = document.createElement('div');
-  wrap.className = 'brand';
-  wrap.innerHTML = `<div class="brand-name">${brand}</div><div class="grid"></div>`;
-  const grid = wrap.querySelector('.grid');
-  items.forEach(s=>{
-    const el = document.createElement('div');
-    el.className = 'item';
-    el.dataset.model = s.model;
-    el.innerHTML = `
-      <div class="model"><span class="dot" style="background:${s.color}"></span>${s.model}</div>
-      <div class="meta">線徑 ${s.gauge}mm</div>
-      <div class="price">$${s.price}</div>`;
-    el.onclick = ()=>selectString(s.model);
-    grid.appendChild(el);
-  });
-  stringList.appendChild(wrap);
-});
-
-const addonList = document.getElementById('addonList');
-addons.forEach(a=>{
-  const el = document.createElement('div');
-  el.className = 'addon';
-  el.dataset.id = a.id;
-  el.innerHTML = `<div class="l">${a.name}</div><div class="p">+$${a.price}</div>`;
-  el.onclick = ()=>{
-    if(state.addons.has(a.id)) state.addons.delete(a.id);
-    else state.addons.add(a.id);
-    el.classList.toggle('selected');
-    update();
-  };
-  addonList.appendChild(el);
-});
 
 function selectString(model){
   state.selfString = false;
@@ -415,6 +430,7 @@ document.getElementById('hTension').addEventListener('input', update);
 document.getElementById('agree').addEventListener('change', update);
 
 async function submitOrder(){
+  if(!supabase){ alert('Supabase 尚未設定，請先填入金鑰'); return; }
   const btn = document.getElementById('submitBtn');
   btn.disabled = true; btn.textContent = '送出中...';
 
@@ -507,8 +523,11 @@ function copySummary(){
     .catch(()=>alert('複製失敗，請手動長按選取。'));
 }
 
-initLIFF().then(update);
+/* ===== 啟動順序：先渲染清單，再跑 LIFF ===== */
+renderStrings();
+renderAddons();
 update();
+initLIFF().then(update);
 </script>
 </body>
 </html>
