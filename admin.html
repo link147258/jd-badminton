@@ -27,14 +27,14 @@ window.ADMIN_PASS='ZAQ!23edcxsw';
   .tab.on{border-color:var(--accent);color:var(--accent);background:rgba(246,183,60,.08)}
 
   .table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.22)}
-  table{width:100%;border-collapse:collapse;min-width:1080px;font-size:13px}
-  thead th{
+  table.list{width:100%;border-collapse:collapse;min-width:1080px;font-size:13px}
+  table.list thead th{
     position:sticky;top:0;z-index:2;background:#172640;color:#a9bdd8;font-size:11px;letter-spacing:.4px;
     text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
   }
-  tbody td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
-  tbody tr:last-child td{border-bottom:none}
-  tbody tr:hover{background:rgba(255,255,255,.025)}
+  table.list tbody td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+  table.list tbody tr:last-child td{border-bottom:none}
+  table.list tbody tr:hover{background:rgba(255,255,255,.025)}
   .mono{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted)}
   .cust{font-weight:800}
   .sub{font-size:11px;color:var(--muted);margin-top:2px}
@@ -89,7 +89,7 @@ window.ADMIN_PASS='ZAQ!23edcxsw';
   <div class="tabs" id="tabs"></div>
 
   <div class="table-wrap">
-    <table>
+    <table class="list">
       <thead>
         <tr>
           <th>工單號</th>
@@ -98,8 +98,7 @@ window.ADMIN_PASS='ZAQ!23edcxsw';
           <th>磅數</th>
           <th>穿線法</th>
           <th>線材 / 顏色</th>
-          <th>加購</th>
-          <th>備註</th>
+          <th>加購 / 備註</th>
           <th>金額</th>
           <th>狀態</th>
           <th>操作</th>
@@ -133,7 +132,7 @@ if(localStorage.getItem('jd_admin_ok')==='1') showApp();
 
 async function loadOrders(){
   const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
-  if(error){document.getElementById('tbody').innerHTML=`<tr><td colspan="11">讀取失敗：${error.message}</td></tr>`;return;}
+  if(error){document.getElementById('tbody').innerHTML=`<tr><td colspan="10">讀取失敗：${error.message}</td></tr>`;return;}
   ORDERS=data||[];
   const {data:ad}=await db.from('addons').select('*');
   ADDONS=ad||[];
@@ -197,8 +196,7 @@ function render(){
         <td class="tension">直 ${o.v_tension} / 橫 ${o.h_tension}</td>
         <td>${o.string_method||''}</td>
         <td>${lineDetail(o)}</td>
-        <td>${tags.join('')||'<span class="sub">無</span>'}</td>
-        <td>${o.method_note||''}</td>
+        <td>${tags.join('')||'<span class="sub">無</span>'}${o.method_note?`<div class="sub">${o.method_note}</div>`:''}</td>
         <td class="price">$${o.subtotal||0}</td>
         <td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td>
         <td><div class="actions"></div></td>
@@ -262,36 +260,97 @@ async function completeOrder(o){
   await loadOrders();
 }
 
+/* ========== 漂亮表格版出貨單 ========== */
 function printSlip(o,cust){
-  const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
-    .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return a?a.name:`#${x.addon_id}`;});
+  const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id);
+  const addonRows=addons.length
+    ? addons.map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return `<tr><td>${a?a.name:'加購項目'}</td><td class="right">$${x.price_snapshot||(a?a.price:0)}</td></tr>`;}).join('')
+    : '<tr><td colspan="2" class="center muted">無加購項目</td></tr>';
+
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>出貨單 ${o.order_no}</title>
   <style>
-  body{font-family:-apple-system,"PingFang TC",sans-serif;padding:24px;color:#111}
-  h1{font-size:20px;margin:0 0 4px}
-  .sub{font-size:12px;color:#555;margin-bottom:16px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  td{padding:8px 6px;border-bottom:1px solid #ddd;vertical-align:top}
-  td:first-child{width:90px;color:#666}
-  .foot{margin-top:18px;font-size:12px;color:#555;line-height:1.8}
-  .big{font-size:15px;font-weight:700}
+  @page{size:A4;margin:14mm}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#111}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:14px}
+  .brand{font-size:20px;font-weight:900;letter-spacing:.5px}
+  .sub{font-size:11px;color:#555;margin-top:4px}
+  .doc{text-align:right}
+  .doc h2{margin:0;font-size:18px;letter-spacing:2px}
+  .doc div{font-size:11px;color:#555;margin-top:4px}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .box{border:1px solid #bbb;border-radius:6px;padding:10px 12px}
+  .box h3{margin:0 0 8px;font-size:12px;background:#111;color:#fff;display:inline-block;padding:2px 8px;border-radius:3px}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:14px}
+  th,td{border:1px solid #bbb;padding:7px 8px;text-align:left}
+  th{background:#f1f1f1;font-weight:700;width:110px}
+  .grid2 td{width:50%}
+  .right{text-align:right}
+  .center{text-align:center}
+  .muted{color:#777}
+  .total{font-size:15px;font-weight:900}
+  .sign{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .sign .line{border-top:1px solid #111;padding-top:6px;font-size:11px;color:#555}
+  .terms{margin-top:16px;font-size:10.5px;color:#444;line-height:1.7;border-top:1px dashed #999;padding-top:10px}
   </style></head><body>
-  <h1>南部焦點羽球 JDBadminton</h1>
-  <div class="sub">台南市新營區新進路10號　TEL：0972-091766</div>
+  <div class="head">
+    <div>
+      <div class="brand">南部焦點羽球 JDBadminton</div>
+      <div class="sub">台南市新營區新進路10號　TEL：0972-091766</div>
+    </div>
+    <div class="doc">
+      <h2>出貨單</h2>
+      <div>單號：${o.order_no||''}</div>
+      <div>列印：${new Date().toLocaleString()}</div>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div class="box">
+      <h3>顧客資訊</h3>
+      <table class="grid2" style="margin:0">
+        <tr><th>姓名</th><td>${cust.name||''}</td></tr>
+        <tr><th>電話</th><td>${cust.phone||''}</td></tr>
+        <tr><th>LINE</th><td>${cust.line_id||'—'}</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h3>球拍資訊</h3>
+      <table class="grid2" style="margin:0">
+        <tr><th>品牌型號</th><td>${o.racket_brand||''} ${o.racket_model||''}</td></tr>
+        <tr><th>直線磅數</th><td>${o.v_tension} 磅</td></tr>
+        <tr><th>橫線磅數</th><td>${o.h_tension} 磅</td></tr>
+        <tr><th>穿線法</th><td>${o.string_method||''}</td></tr>
+      </table>
+    </div>
+  </div>
+
   <table>
-    <tr><td>工單號</td><td class="big">${o.order_no}</td></tr>
-    <tr><td>顧客</td><td>${cust.name||''}　${cust.phone||''}　LINE：${cust.line_id||'—'}</td></tr>
-    <tr><td>球拍</td><td>${o.racket_brand||''} ${o.racket_model||''}</td></tr>
-    <tr><td>磅數</td><td>直線 ${o.v_tension} / 橫線 ${o.h_tension} 磅</td></tr>
-    <tr><td>穿線法</td><td>${o.string_method||''}</td></tr>
-    <tr><td>線材</td><td>${lineDetail(o)}</td></tr>
-    <tr><td>加購</td><td>${addons.length?addons.join('、'):'無'}</td></tr>
-    <tr><td>金額</td><td class="big">$${o.subtotal||0}（未稅／到店付款）</td></tr>
-    <tr><td>備註</td><td>${o.over_28_confirmed?'⚠️ 超過 28 磅，已確認風險自負':''}</td></tr>
+    <tr><th>線材</th><td colspan="3">${lineDetail(o)}</td></tr>
+    <tr><th>備註</th><td colspan="3">${o.method_note||'—'}</td></tr>
   </table>
-  <div class="foot">
-    安全下機視為完成穿線服務，取拍請檢查，離店後拍、線概不負責。<br>
-    列印時間：${new Date().toLocaleString()}
+
+  <table>
+    <thead>
+      <tr><th style="width:auto">加購項目</th><th class="right" style="width:120px">金額</th></tr>
+    </thead>
+    <tbody>
+      ${addonRows}
+      <tr><td class="right" style="font-weight:700">合計（未稅／到店付款）</td><td class="right total">$${o.subtotal||0}</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sign">
+    <div class="line">顧客簽收：____________________</div>
+    <div class="line">店家經手：____________________</div>
+  </div>
+
+  <div class="terms">
+    1. 球拍超出標定磅數、質量差、明顯損傷、拍釘損壞，或在正常穿線中損壞的球拍，球拍和球線損壞風險顧客自負，費用照常收取。<br>
+    2. 默認 SZ 穿線法。<br>
+    3. 安全下機視為完成穿線服務，取拍請檢查、離店後拍、線概不負責。<br>
+    4. 以上內容本店保有最絡解釋權，委托服務即視為同意上述所有條款。
+    ${o.over_28_confirmed?'<br><b>※ 本單已確認超過 28 磅，風險由顧客自負。</b>':''}
   </div>
   <script>window.onload=()=>{window.print();}<\/script>
   </body></html>`;
@@ -299,6 +358,7 @@ function printSlip(o,cust){
   w.document.write(html);w.document.close();
 }
 
+/* ========== 40×30mm 標籤 ========== */
 function printLabel(o,cust){
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤 ${o.order_no}</title>
   <style>
