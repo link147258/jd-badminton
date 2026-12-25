@@ -287,17 +287,31 @@ async function submitOrder(){
     cid=data?.id;
   }
 
+  const selfBrand=document.getElementById('selfB').value.trim();
+  const selfModel=document.getElementById('selfM').value.trim();
+  const chosen=addons();
+
+  // 把線材品牌型號、顏色、自備線通通寫進 method_note，讓後台與出貨單可以完整顯示
+  const noteParts=[];
+  if(S.self){
+    noteParts.push(`自備線:${selfBrand} ${selfModel}`);
+  }else if(S.str){
+    noteParts.push(`線材:${S.str.b} ${S.str.m}`);
+    if(color) noteParts.push(`線色:${color}`);
+  }
+  if(note) noteParts.push(`備註:${note}`);
+  const methodNote=noteParts.join(' / ')||null;
+
   const {error}=await db.from('orders').insert({
     order_no:no,customer_id:cid,racket_brand:brand,racket_model:model,
     v_tension:v,h_tension:h,
     string_method:m==='其他'?`其他：${note}`:m,
-    method_note:[note,color?`線色:${color}`:''].filter(Boolean).join(' / ')||null,
+    method_note:methodNote,
     self_string:S.self,is_store_string:!!S.str&&!S.self,
     subtotal:total(),over_28_confirmed:over,redeem_point:redeem,status:'pending'
   });
   if(error){alert('送出失敗：'+error.message);btn.disabled=false;btn.textContent='送出預約';return;}
 
-  const chosen=addons();
   if(chosen.length){
     const {data:o}=await db.from('orders').select('id').eq('order_no',no).maybeSingle();
     if(o?.id){
@@ -314,6 +328,10 @@ async function submitOrder(){
     }
   }
 
+  const stringText=S.self
+    ? `自備線 ${selfBrand} ${selfModel}（$200，不計點）`
+    : `${S.str.b} ${S.str.m} ${S.str.g}mm $${S.str.p}（顏色：${color}）`;
+
   const lines=[
     `工單號：${no}`,
     `店家：南部焦點羽球 JDBadminton`,
@@ -323,7 +341,7 @@ async function submitOrder(){
     `球拍：${brand} ${model}`,
     `磅數：直 ${v} / 橫 ${h}`,
     `穿線法：${m==='其他'?'其他：'+note:m}`,
-    S.self?`線材：自備線 ${document.getElementById('selfB').value.trim()} ${document.getElementById('selfM').value.trim()}（$200，不計點）`:`線材：${S.str.b} ${S.str.m} ${S.str.g}mm $${S.str.p}（顏色：${color}）`,
+    `線材：${stringText}`,
     chosen.length?'加購：'+chosen.map(a=>`${a.n} +$${a.p}`).join('、'):'',
     redeem?'集點：使用 10 送 1 折抵（現場核對）':'',
     `總額：$${total()}（未稅／到店付款）`,
@@ -333,6 +351,7 @@ async function submitOrder(){
   document.getElementById('out').textContent=lines.join('\n');
   document.getElementById('modal').classList.add('on');
 
+  // 推 LINE 通知
   if(S.user?.userId){
     try{
       await fetch('/api/notify',{
