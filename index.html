@@ -34,6 +34,9 @@ button:disabled{background:#475569;color:#94a3b8}
 #modal.on{display:flex}
 .box{background:#1e293b;border-radius:16px;padding:18px;max-width:420px;width:100%}
 pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;border-radius:10px;padding:12px}
+.colors{display:flex;flex-wrap:wrap;gap:8px}
+.cbtn{padding:8px 12px;border-radius:999px;background:#273449;border:1.5px solid transparent;font-size:13px;cursor:pointer}
+.cbtn.sel{border-color:#f59e0b;background:#2a220f}
 </style>
 </head>
 <body>
@@ -66,39 +69,44 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 <h2>3. 選擇線材</h2>
 <div class="muted" style="margin-bottom:6px">VICTOR 勝利</div>
 <div class="g">
-  <div class="i" data-b="VICTOR 勝利" data-m="VBS-61" data-g="0.61" data-p="380" onclick="pickString(this)"><b>VBS-61</b><span>0.61mm</span><em>$380</em></div>
-  <div class="i" data-b="VICTOR 勝利" data-m="VBS-63" data-g="0.63" data-p="350" onclick="pickString(this)"><b>VBS-63</b><span>0.63mm</span><em>$350</em></div>
-  <div class="i" data-b="VICTOR 勝利" data-m="VBS-66N" data-g="0.66" data-p="330" onclick="pickString(this)"><b>VBS-66N</b><span>0.66mm</span><em>$330</em></div>
-  <div class="i" data-b="VICTOR 勝利" data-m="VBS-69N" data-g="0.69" data-p="330" onclick="pickString(this)"><b>VBS-69N</b><span>0.69mm</span><em>$330</em></div>
+  <div class="i" data-b="VICTOR 勝利" data-m="VBS-61" data-g="0.61" data-p="380" data-c="白,黑,藍,黃" onclick="pickString(this)"><b>VBS-61</b><span>0.61mm</span><em>$380</em></div>
+  <div class="i" data-b="VICTOR 勝利" data-m="VBS-63" data-g="0.63" data-p="350" data-c="白,黑,黃,粉" onclick="pickString(this)"><b>VBS-63</b><span>0.63mm</span><em>$350</em></div>
+  <div class="i" data-b="VICTOR 勝利" data-m="VBS-66N" data-g="0.66" data-p="330" data-c="白,黑,黃,藍,紅" onclick="pickString(this)"><b>VBS-66N</b><span>0.66mm</span><em>$330</em></div>
+  <div class="i" data-b="VICTOR 勝利" data-m="VBS-69N" data-g="0.69" data-p="330" data-c="白,黑,綠" onclick="pickString(this)"><b>VBS-69N</b><span>0.69mm</span><em>$330</em></div>
 </div>
 <div class="muted" style="margin-bottom:6px">LI-NING 李寧</div>
 <div class="g">
-  <div class="i" data-b="LI-NING 李寧" data-m="No. 1" data-g="0.65" data-p="330" onclick="pickString(this)"><b>No. 1</b><span>0.65mm</span><em>$330</em></div>
-  <div class="i" data-b="LI-NING 李寧" data-m="N65" data-g="0.65" data-p="330" onclick="pickString(this)"><b>N65</b><span>0.65mm</span><em>$330</em></div>
-  <div class="i" data-b="LI-NING 李寧" data-m="L67" data-g="0.67" data-p="280" onclick="pickString(this)"><b>L67</b><span>0.67mm</span><em>$280</em></div>
+  <div class="i" data-b="LI-NING 李寧" data-m="No. 1" data-g="0.65" data-p="330" data-c="白,黑,螢光黃" onclick="pickString(this)"><b>No. 1</b><span>0.65mm</span><em>$330</em></div>
+  <div class="i" data-b="LI-NING 李寧" data-m="N65" data-g="0.65" data-p="330" data-c="白,黑,粉" onclick="pickString(this)"><b>N65</b><span>0.65mm</span><em>$330</em></div>
+  <div class="i" data-b="LI-NING 李寧" data-m="L67" data-g="0.67" data-p="280" data-c="白,黑,藍" onclick="pickString(this)"><b>L67</b><span>0.67mm</span><em>$280</em></div>
 </div>
 <div class="muted" style="margin-bottom:6px">GOSEN 高神</div>
 <div class="g">
-  <div class="i" data-b="GOSEN 高神" data-m="RYZONIC58" data-g="0.58" data-p="360" onclick="pickString(this)"><b>RYZONIC58</b><span>0.58mm</span><em>$360</em></div>
-  <div class="i" data-b="GOSEN 高神" data-m="RYZONIC65" data-g="0.65" data-p="330" onclick="pickString(this)"><b>RYZONIC65</b><span>0.65mm</span><em>$330</em></div>
+  <div class="i" data-b="GOSEN 高神" data-m="RYZONIC58" data-g="0.58" data-p="360" data-c="白,黑,紅" onclick="pickString(this)"><b>RYZONIC58</b><span>0.58mm</span><em>$360</em></div>
+  <div class="i" data-b="GOSEN 高神" data-m="RYZONIC65" data-g="0.65" data-p="330" data-c="白,黑,藍" onclick="pickString(this)"><b>RYZONIC65</b><span>0.65mm</span><em>$330</em></div>
 </div>
 <div class="muted" style="margin-bottom:6px">JMGPRO 擊破</div>
 <div class="g">
-  <div class="i" data-b="JMGPRO 擊破" data-m="X58" data-g="0.58" data-p="280" onclick="pickString(this)"><b>X58</b><span>0.58mm</span><em>$280</em></div>
-  <div class="i" data-b="JMGPRO 擊破" data-m="X65(麻花)" data-g="0.65" data-p="280" onclick="pickString(this)"><b>X65(麻花)</b><span>0.65mm</span><em>$280</em></div>
-  <div class="i" data-b="JMGPRO 擊破" data-m="P68" data-g="0.68" data-p="230" onclick="pickString(this)"><b>P68</b><span>0.68mm</span><em>$230</em></div>
-  <div class="i" data-b="JMGPRO 擊破" data-m="X69" data-g="0.69" data-p="280" onclick="pickString(this)"><b>X69</b><span>0.69mm</span><em>$280</em></div>
+  <div class="i" data-b="JMGPRO 擊破" data-m="X58" data-g="0.58" data-p="280" data-c="白,黑,粉" onclick="pickString(this)"><b>X58</b><span>0.58mm</span><em>$280</em></div>
+  <div class="i" data-b="JMGPRO 擊破" data-m="X65(麻花)" data-g="0.65" data-p="280" data-c="白,黑,黃" onclick="pickString(this)"><b>X65(麻花)</b><span>0.65mm</span><em>$280</em></div>
+  <div class="i" data-b="JMGPRO 擊破" data-m="P68" data-g="0.68" data-p="230" data-c="白,黑,綠" onclick="pickString(this)"><b>P68</b><span>0.68mm</span><em>$230</em></div>
+  <div class="i" data-b="JMGPRO 擊破" data-m="X69" data-g="0.69" data-p="280" data-c="白,黑,橘" onclick="pickString(this)"><b>X69</b><span>0.69mm</span><em>$280</em></div>
 </div>
 <div class="muted" style="margin-bottom:6px">100+ 百加</div>
 <div class="g">
-  <div class="i" data-b="100+ 百加" data-m="ZS-T9" data-g="0.68" data-p="275" onclick="pickString(this)"><b>ZS-T9</b><span>0.68mm</span><em>$275</em></div>
-  <div class="i" data-b="100+ 百加" data-m="ZS-T7" data-g="0.66" data-p="230" onclick="pickString(this)"><b>ZS-T7</b><span>0.66mm</span><em>$230</em></div>
-  <div class="i" data-b="100+ 百加" data-m="ZS-T6" data-g="0.66" data-p="210" onclick="pickString(this)"><b>ZS-T6</b><span>0.66mm</span><em>$210</em></div>
-  <div class="i" data-b="100+ 百加" data-m="ZS-T3" data-g="0.70" data-p="190" onclick="pickString(this)"><b>ZS-T3</b><span>0.70mm</span><em>$190</em></div>
+  <div class="i" data-b="100+ 百加" data-m="ZS-T9" data-g="0.68" data-p="275" data-c="白,黑,橘" onclick="pickString(this)"><b>ZS-T9</b><span>0.68mm</span><em>$275</em></div>
+  <div class="i" data-b="100+ 百加" data-m="ZS-T7" data-g="0.66" data-p="230" data-c="白,黑" onclick="pickString(this)"><b>ZS-T7</b><span>0.66mm</span><em>$230</em></div>
+  <div class="i" data-b="100+ 百加" data-m="ZS-T6" data-g="0.66" data-p="210" data-c="白,黑" onclick="pickString(this)"><b>ZS-T6</b><span>0.66mm</span><em>$210</em></div>
+  <div class="i" data-b="100+ 百加" data-m="ZS-T3" data-g="0.70" data-p="190" data-c="白,黑" onclick="pickString(this)"><b>ZS-T3</b><span>0.70mm</span><em>$190</em></div>
 </div>
 <div class="muted" style="margin-bottom:6px">集益</div>
 <div class="g">
-  <div class="i" data-b="集益" data-m="PA-2055" data-g="0.68" data-p="200" onclick="pickString(this)"><b>PA-2055</b><span>0.68mm</span><em>$200</em></div>
+  <div class="i" data-b="集益" data-m="PA-2055" data-g="0.68" data-p="200" data-c="白,黑" onclick="pickString(this)"><b>PA-2055</b><span>0.68mm</span><em>$200</em></div>
+</div>
+
+<div class="f" id="colorBox" style="display:none">
+  <label>線材顏色（必選）</label>
+  <div class="colors" id="colorList"></div>
 </div>
 
 <div class="a" id="selfBtn" onclick="toggleSelf()"><span>自備線（只收穿線費 $200，不計集點）</span><em>$200</em></div>
@@ -138,21 +146,47 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 <script>
 let db=null;
 try{if(window.supabase&&window.CFG&&CFG.SUPABASE_URL.startsWith('http'))db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);}catch(e){}
-let S={str:null,self:false,pts:0,user:null};
+let S={str:null,self:false,color:null,pts:0,user:null};
 
 function pickString(el){
-  S.self=false;document.getElementById('selfBtn').classList.remove('sel');
+  S.self=false;S.color=null;
+  document.getElementById('selfBtn').classList.remove('sel');
   document.getElementById('selfFields').style.display='none';
   document.querySelectorAll('.i').forEach(x=>x.classList.remove('sel'));
   el.classList.add('sel');
-  S.str={b:el.dataset.b,m:el.dataset.m,g:el.dataset.g,p:+el.dataset.p};
+  S.str={b:el.dataset.b,m:el.dataset.m,g:el.dataset.g,p:+el.dataset.p,colors:el.dataset.c.split(',')};
+  renderColors();
   upd();
 }
+
+function renderColors(){
+  const box=document.getElementById('colorBox');
+  const list=document.getElementById('colorList');
+  if(!S.str){box.style.display='none';list.innerHTML='';return;}
+  box.style.display='block';
+  list.innerHTML='';
+  S.str.colors.forEach(c=>{
+    const el=document.createElement('div');
+    el.className='cbtn';
+    el.textContent=c;
+    el.onclick=()=>{
+      S.color=c;
+      document.querySelectorAll('.cbtn').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      upd();
+    };
+    list.appendChild(el);
+  });
+}
+
 function toggleSelf(){
-  S.self=!S.self;
-  if(S.self){S.str=null;document.querySelectorAll('.i').forEach(x=>x.classList.remove('sel'));
+  S.self=!S.self;S.color=null;
+  if(S.self){S.str=null;
+    document.querySelectorAll('.i').forEach(x=>x.classList.remove('sel'));
     document.getElementById('selfBtn').classList.add('sel');
-    document.getElementById('selfFields').style.display='block';}
+    document.getElementById('selfFields').style.display='block';
+    document.getElementById('colorBox').style.display='none';
+  }
   else{document.getElementById('selfBtn').classList.remove('sel');
     document.getElementById('selfFields').style.display='none';}
   upd();
@@ -174,7 +208,7 @@ function upd(){
   document.getElementById('warn').classList.toggle('on',v>28||h>28);
   const m=document.getElementById('method').value;
   document.getElementById('mNote').style.display=m==='其他'?'block':'none';
-  const okStr=S.self||S.str;
+  const okStr=S.self||(S.str&&S.color);
   const okSelf=!S.self||(document.getElementById('selfB').value.trim()&&document.getElementById('selfM').value.trim());
   const okName=document.getElementById('name').value.trim();
   const okPhone=/^[0-9+\-\s]{8,}$/.test(document.getElementById('phone').value.trim());
@@ -219,7 +253,7 @@ async function submitOrder(){
   else{const{data}=await db.from('customers').insert({name,phone,line_id:line}).select().maybeSingle();cid=data?.id;}
   const{data:o,error}=await db.from('orders').insert({order_no:no,customer_id:cid,racket_brand:brand,racket_model:model,v_tension:v,h_tension:h,string_method:m==='其他'?`其他：${note}`:m,method_note:note,self_string:S.self,is_store_string:!!S.str&&!S.self,subtotal:total(),over_28_confirmed:over,redeem_point:redeem,status:'pending'}).select().maybeSingle();
   if(error){alert('送出失敗：'+error.message);btn.disabled=false;btn.textContent='送出預約';return;}
-  const lines=[`工單號：${no}`,`店家：南部焦點羽球 JDBadminton`,`顧客：${name}`,`電話：${phone}`,`LINE：${line||'未填'}`,`球拍：${brand} ${model}`,`磅數：直 ${v} / 橫 ${h}`,`穿線法：${m==='其他'?'其他：'+note:m}`,S.self?`線材：自備線 ${document.getElementById('selfB').value.trim()} ${document.getElementById('selfM').value.trim()}（$200，不計點）`:`線材：${S.str.b} ${S.str.m} ${S.str.g}mm $${S.str.p}`,addons().length?'加購：'+addons().map(a=>`${a.n} +$${a.p}`).join('、'):'',redeem?'集點：使用 10 送 1 折抵':'',`總額：$${total()}（未稅／到店付款）`,over?'⚠️ 超過 28 磅，需二次確認':''].filter(Boolean);
+  const lines=[`工單號：${no}`,`店家：南部焦點羽球 JDBadminton`,`顧客：${name}`,`電話：${phone}`,`LINE：${line||'未填'}`,`球拍：${brand} ${model}`,`磅數：直 ${v} / 橫 ${h}`,`穿線法：${m==='其他'?'其他：'+note:m}`,S.self?`線材：自備線 ${document.getElementById('selfB').value.trim()} ${document.getElementById('selfM').value.trim()}（$200，不計點）`:`線材：${S.str.b} ${S.str.m} ${S.str.g}mm $${S.str.p}（顏色：${S.color}）`,addons().length?'加購：'+addons().map(a=>`${a.n} +$${a.p}`).join('、'):'',redeem?'集點：使用 10 送 1 折抵':'',`總額：$${total()}（未稅／到店付款）`,over?'⚠️ 超過 28 磅，需二次確認':''].filter(Boolean);
   document.getElementById('out').textContent=lines.join('\n');
   document.getElementById('modal').classList.add('on');
   btn.textContent='送出預約';btn.disabled=false;
