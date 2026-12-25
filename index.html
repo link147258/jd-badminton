@@ -153,9 +153,23 @@
   <section>
     <h2>3. 選擇線材</h2>
     <div id="stringList"></div>
+
     <div class="addon" id="selfString" onclick="toggleSelf()">
       <div class="l">自備線（只收穿線費 $200，不計集點）</div>
       <div class="p">$200</div>
+    </div>
+
+    <div id="selfStringFields" style="display:none">
+      <div class="row2">
+        <div class="field">
+          <label>自備線品牌（必填）</label>
+          <input type="text" id="selfBrand" placeholder="例：YONEX">
+        </div>
+        <div class="field">
+          <label>自備線型號（必填）</label>
+          <input type="text" id="selfModel" placeholder="例：BG65">
+        </div>
+      </div>
     </div>
   </section>
 
@@ -217,9 +231,9 @@
 
 <script>
 /* ========== 設定區 ========== */
-const SUPABASE_URL = 'https://pjztarywnndfzifvpbty.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE';
-const LIFF_ID = '2013414450-aZWM7KNS';
+const SUPABASE_URL = '你的 Project URL';
+const SUPABASE_ANON_KEY = '你的 anon public key';
+const LIFF_ID = '你的 LIFF ID';
 /* ============================ */
 
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -237,6 +251,7 @@ const strings = [
   {brand:'JMGPRO 擊破', model:'X58', gauge:'0.58', price:280, color:'#93c5fd'},
   {brand:'JMGPRO 擊破', model:'X65(麻花)', gauge:'0.65', price:280, color:'#fde68a'},
   {brand:'JMGPRO 擊破', model:'P68', gauge:'0.68', price:230, color:'#86efac'},
+  {brand:'JMGPRO 擊破', model:'X69', gauge:'0.69', price:280, color:'#86efac'},
   {brand:'100+ 百加', model:'ZS-T9', gauge:'0.68', price:275, color:'#fdba74'},
   {brand:'100+ 百加', model:'ZS-T7', gauge:'0.66', price:230, color:'#fdba74'},
   {brand:'100+ 百加', model:'ZS-T6', gauge:'0.66', price:210, color:'#fdba74'},
@@ -328,6 +343,7 @@ addons.forEach(a=>{
 function selectString(model){
   state.selfString = false;
   document.getElementById('selfString').classList.remove('selected');
+  document.getElementById('selfStringFields').style.display = 'none';
   state.string = strings.find(s=>s.model===model);
   document.querySelectorAll('#stringList .item').forEach(el=>{
     el.classList.toggle('selected', el.dataset.model===model);
@@ -341,8 +357,10 @@ function toggleSelf(){
     state.string = null;
     document.querySelectorAll('#stringList .item').forEach(el=>el.classList.remove('selected'));
     document.getElementById('selfString').classList.add('selected');
+    document.getElementById('selfStringFields').style.display = 'block';
   } else {
     document.getElementById('selfString').classList.remove('selected');
+    document.getElementById('selfStringFields').style.display = 'none';
   }
   update();
 }
@@ -368,6 +386,9 @@ function update(){
   document.getElementById('tensionWarn').classList.toggle('show', warn);
 
   const hasString = state.selfString || state.string;
+  const selfBrandOk = !state.selfString || document.getElementById('selfBrand').value.trim().length>0;
+  const selfModelOk = !state.selfString || document.getElementById('selfModel').value.trim().length>0;
+
   const nameOk = document.getElementById('custName').value.trim().length>0;
   const phoneOk = /^[0-9+\-\s]{8,}$/.test(document.getElementById('custPhone').value.trim());
   const brandOk = document.getElementById('racketBrand').value.trim().length>0;
@@ -377,10 +398,10 @@ function update(){
   document.getElementById('methodNoteWrap').style.display = (methodVal==='其他') ? 'block' : 'none';
 
   document.getElementById('submitBtn').disabled =
-    !(hasString && document.getElementById('agree').checked && v>0 && h>0 && nameOk && phoneOk && brandOk && modelOk && methodOk);
+    !(hasString && selfBrandOk && selfModelOk && document.getElementById('agree').checked && v>0 && h>0 && nameOk && phoneOk && brandOk && modelOk && methodOk);
 }
 
-['custName','custPhone','custLine','racketModel','methodNote'].forEach(id=>{
+['custName','custPhone','custLine','racketModel','methodNote','selfBrand','selfModel'].forEach(id=>{
   document.getElementById(id).addEventListener('input', async e=>{
     if(id==='custPhone') state.points = await loadPoints(e.target.value.trim());
     update();
@@ -409,6 +430,9 @@ async function submitOrder(){
   const redeem = document.getElementById('redeem').checked;
   const over = (v>28 || h>28);
   const orderNo = '3D-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.floor(Math.random()*900+100);
+
+  const selfBrand = document.getElementById('selfBrand').value.trim();
+  const selfModel = document.getElementById('selfModel').value.trim();
 
   let customerId = null;
   const lineUserId = state.lineUser?.userId || null;
@@ -448,6 +472,10 @@ async function submitOrder(){
     );
   }
 
+  const stringLine = state.selfString
+    ? `【線材】自備線：${selfBrand} ${selfModel}（穿線費 $200，不計集點）`
+    : `【線材】${state.string.brand} ${state.string.model}（${state.string.gauge}mm）$${state.string.price}`;
+
   const lines = [
     `【工單號】${orderNo}`,
     `【店家】南部焦點羽球 JDBadminton`,
@@ -457,7 +485,7 @@ async function submitOrder(){
     `【球拍】${brand} ${model}`,
     `【直線】${v} 磅 / 【橫線】${h} 磅`,
     `【穿線法】${methodVal==='其他' ? '其他：'+methodNote : methodVal}`,
-    state.selfString ? `【線材】自備線（穿線費 $200）` : `【線材】${state.string.brand} ${state.string.model}（${state.string.gauge}mm）$${state.string.price}`,
+    stringLine,
     chosen.length ? `【加購】\n- ` + chosen.map(a=>`${a.name} +$${a.price}`).join('\n- ') : '',
     redeem ? `【集點】使用 10 送 1 折抵一次（現場核對）` : (state.string && !state.selfString ? `【集點】本次 +1 次（限店內線）` : `【集點】自備線不計次`),
     `【總額】$${getTotal()}（未稅／到店付款）`,
