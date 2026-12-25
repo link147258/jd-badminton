@@ -8,6 +8,16 @@
 <meta name="theme-color" content="#111827">
 <title>南部焦點羽球 JDBadminton 穿線預約</title>
 
+<!-- ===== 這裡填入你的三個值 ===== -->
+<script>
+window.APP_CONFIG = {
+  SUPABASE_URL: '你的 Project URL',
+  SUPABASE_ANON_KEY: '你的 anon public key',
+  LIFF_ID: '你的 LIFF ID'
+};
+</script>
+<!-- ================================ -->
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
@@ -231,18 +241,12 @@
 </div>
 
 <script>
-/* ========== 設定區 ========== */
-const SUPABASE_URL = 'https://pjztarywnndfzifvpbty.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE';
-const LIFF_ID = '2013414450-aZWM7KNS';
-/* ============================ */
-
 let supabase = null;
 try {
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-} catch(e) {
-  console.error('Supabase 初始化失敗', e);
-}
+  if (window.supabase && window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL !== '你的 Project URL') {
+    supabase = window.supabase.createClient(window.APP_CONFIG.SUPABASE_URL, window.APP_CONFIG.SUPABASE_ANON_KEY);
+  }
+} catch(e) { console.error(e); }
 
 const strings = [
   {brand:'VICTOR 勝利', model:'VBS-61', gauge:'0.61', price:380, color:'#93c5fd'},
@@ -275,7 +279,6 @@ const addons = [
 
 let state = {string:null, selfString:false, addons:new Set(), points:0, lineUser:null};
 
-/* ===== 先渲染線材與加購（不依賴 Supabase / LIFF，確保一定看得到） ===== */
 function renderStrings(){
   const grouped = {};
   strings.forEach(s=>{ (grouped[s.brand] ||= []).push(s); });
@@ -321,7 +324,8 @@ function renderAddons(){
 
 async function initLIFF(){
   try{
-    await liff.init({liffId: LIFF_ID});
+    if(!window.liff || !window.APP_CONFIG) return;
+    await liff.init({liffId: window.APP_CONFIG.LIFF_ID});
     if(liff.isLoggedIn()){
       const p = await liff.getProfile();
       state.lineUser = p;
@@ -523,7 +527,6 @@ function copySummary(){
     .catch(()=>alert('複製失敗，請手動長按選取。'));
 }
 
-/* ===== 啟動順序：先渲染清單，再跑 LIFF ===== */
 renderStrings();
 renderAddons();
 update();
