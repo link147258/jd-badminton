@@ -27,7 +27,7 @@ window.ADMIN_PASS='ZAQ!23edcxsw';
   .tab.on{border-color:var(--accent);color:var(--accent);background:rgba(246,183,60,.08)}
 
   .table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.22)}
-  table.list{width:100%;border-collapse:collapse;min-width:1080px;font-size:13px}
+  table.list{width:100%;border-collapse:collapse;min-width:1180px;font-size:13px}
   table.list thead th{
     position:sticky;top:0;z-index:2;background:#172640;color:#a9bdd8;font-size:11px;letter-spacing:.4px;
     text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
@@ -36,6 +36,7 @@ window.ADMIN_PASS='ZAQ!23edcxsw';
   table.list tbody tr:last-child td{border-bottom:none}
   table.list tbody tr:hover{background:rgba(255,255,255,.025)}
   .mono{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted)}
+  .datecell{font-size:11px;color:var(--muted);line-height:1.4;white-space:nowrap}
   .cust{font-weight:800}
   .sub{font-size:11px;color:var(--muted);margin-top:2px}
   .tension{font-weight:800;color:var(--accent);white-space:nowrap}
@@ -93,6 +94,7 @@ window.ADMIN_PASS='ZAQ!23edcxsw';
       <thead>
         <tr>
           <th>工單號</th>
+          <th>下單時間</th>
           <th>顧客</th>
           <th>球拍</th>
           <th>磅數</th>
@@ -130,9 +132,16 @@ function showApp(){
 }
 if(localStorage.getItem('jd_admin_ok')==='1') showApp();
 
+function fmtDT(s){
+  if(!s) return '—';
+  const d=new Date(s);
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())}<br>${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 async function loadOrders(){
   const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
-  if(error){document.getElementById('tbody').innerHTML=`<tr><td colspan="10">讀取失敗：${error.message}</td></tr>`;return;}
+  if(error){document.getElementById('tbody').innerHTML=`<tr><td colspan="11">讀取失敗：${error.message}</td></tr>`;return;}
   ORDERS=data||[];
   const {data:ad}=await db.from('addons').select('*');
   ADDONS=ad||[];
@@ -158,7 +167,6 @@ function renderTabs(){
 }
 
 function parseOrderDetail(o){
-  // 從 method_note 解析 線材名稱、顏色、自備線
   const note=o.method_note||'';
   let stringName='', color='', selfDetail='';
   if(o.self_string){
@@ -166,10 +174,8 @@ function parseOrderDetail(o){
     selfDetail=m?m[1].trim():note.replace(/^.*自備線[：:]?\s*/,'');
     stringName='自備線 '+(selfDetail||'');
   }else{
-    // 店內線：method_note 目前只存「線色:xxx」或空，不一定有型號
     const cm=note.match(/線色[：:]?\s*([^/]+)/);
     color=cm?cm[1].trim():'';
-    // 由 addons? 不行，線材名稱在顧客端沒單獨存，只能盡量從 method_note 找
     const sm=note.match(/線材[：:]?\s*([^/（(]+)/);
     if(sm) stringName=sm[1].trim();
   }
@@ -205,6 +211,7 @@ function render(){
       const tr=document.createElement('tr');
       tr.innerHTML=`
         <td class="mono">${o.order_no||''}</td>
+        <td class="datecell">${fmtDT(o.created_at)}</td>
         <td><div class="cust">${cust.name||'（未填）'}</div><div class="sub">${cust.phone||''}</div></td>
         <td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td>
         <td class="tension">直 ${o.v_tension} / 橫 ${o.h_tension}</td>
@@ -274,29 +281,26 @@ async function completeOrder(o){
   await loadOrders();
 }
 
-/* ========== 照截圖版面：穿線服務出貨單 ========== */
+/* ========== 美觀版出貨單 ========== */
 function printSlip(o,cust){
   const d=parseOrderDetail(o);
   const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
     .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return a?a.name:`#${x.addon_id}`;});
 
-  // 線種顯示：優先抓 method_note 的線材，其次顯示店內線/自備線
   let stringLine=d.stringName||'';
   if(!stringLine){
     if(o.self_string) stringLine='自備線 '+(d.selfDetail||'');
     else stringLine='店內線';
   }
-  // 顏色
   let colorLine=d.color||'—';
   if(o.self_string) colorLine='—';
 
-  // 磅數顯示（若直橫相同顯示單一，不同顯示直/橫）
   let tensionText=`${o.h_tension} 磅`;
   if(o.v_tension!==o.h_tension) tensionText=`直${o.v_tension} / 橫${o.h_tension} 磅`;
 
   const pointsShow=POINTS[cust.phone]||0;
   const progress=Math.min(pointsShow,10);
-  const createdAt=o.created_at?new Date(o.created_at).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  const created=o.created_at?new Date(o.created_at).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
   const statusText=LABEL[o.status]||o.status||'';
   const noteText=[d.note,addons.length?'加購：'+addons.join('、'):''].filter(Boolean).join(' / ')||'—';
 
@@ -304,64 +308,64 @@ function printSlip(o,cust){
   <style>
   @page{size:A4;margin:14mm}
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#111}
-  .wrap{max-width:780px;margin:0 auto}
-  .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a2f;padding-bottom:10px;margin-bottom:14px}
-  .brand{font-size:20px;font-weight:900;letter-spacing:.5px}
-  .brand-sub{font-size:11px;color:#555;margin-top:6px;line-height:1.7}
-  .right-head{text-align:right}
-  .right-head h2{margin:0;font-size:22px;letter-spacing:3px;color:#1e3a2f}
-  .right-head .no{font-size:12px;font-weight:700;margin-top:6px}
-  .right-head .sub{font-size:11px;color:#666;margin-top:4px}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;color:#1a1a1a;background:#fff}
+  .wrap{max-width:800px;margin:0 auto;padding:4px}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1f3d31;padding-bottom:12px}
+  .brand{font-size:22px;font-weight:900;letter-spacing:.6px;color:#1f3d31}
+  .brand-sub{font-size:11px;color:#555;margin-top:6px;line-height:1.8}
+  .doc{text-align:right}
+  .doc h2{margin:0;font-size:24px;letter-spacing:4px;color:#1f3d31}
+  .doc .no{font-size:13px;font-weight:800;margin-top:6px}
+  .doc .sub{font-size:11px;color:#666;margin-top:4px}
+  .pill{display:inline-block;background:#e9f2ed;color:#1f3d31;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;margin-left:6px}
 
-  .pill{display:inline-block;background:#e9eef0;color:#1e3a2f;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+  .box{border:1px solid #d9e2e8;border-radius:12px;padding:12px 14px;background:#fbfdfc}
+  .row{display:flex;gap:10px;font-size:13px;padding:4px 0}
+  .row .k{width:66px;color:#6b7a85;flex:none}
+  .row .v{font-weight:700}
 
-  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
-  .info-box{border:1px solid #d6dee5;border-radius:10px;padding:12px 14px}
-  .row{display:flex;align-items:baseline;gap:8px;font-size:13px;padding:4px 0}
-  .row .k{width:64px;color:#666;flex:none}
-  .row .v{font-weight:600}
-
-  table.detail{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-  table.detail th,table.detail td{border:1px solid #cfd8e0;padding:10px 10px;text-align:center}
-  table.detail th{background:#eef3f6;font-weight:700;color:#2f4f43}
+  table.detail{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:6px;border:1px solid #cfd8e0;border-radius:10px;overflow:hidden}
+  table.detail th,table.detail td{padding:11px 10px;text-align:center;border-bottom:1px solid #e2e8ee}
+  table.detail th{background:#eff5f2;color:#1f3d31;font-weight:800;font-size:12px}
+  table.detail tr:last-child td{border-bottom:none}
   table.detail td.left{text-align:left}
   table.detail td.right{text-align:right}
 
-  .total-row{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;margin:14px 0 8px}
-  .total-row .label{font-size:13px;color:#555}
-  .total-row .amount{font-size:24px;font-weight:900;color:#1e3a2f}
+  .total{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;margin:16px 4px 8px}
+  .total .label{font-size:13px;color:#555}
+  .total .amount{font-size:26px;font-weight:900;color:#1f3d31}
 
-  hr.dash{border:0;border-top:1px dashed #9aa7b2;margin:14px 0}
+  .divider{border:0;border-top:1px dashed #aab6c0;margin:16px 0}
 
-  .terms{font-size:11px;color:#444;line-height:1.8}
-  .terms li{margin:2px 0}
+  .terms{font-size:11px;color:#444;line-height:1.9}
+  .terms b{color:#8b1e1e}
 
-  .sign{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:26px;font-size:12px}
-  .sign .col{border-bottom:1px solid #333;padding-bottom:26px;position:relative}
+  .sign{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:32px;font-size:12px}
+  .sign .col{border-bottom:1px solid #333;padding-bottom:30px;position:relative}
   .sign .col span{position:absolute;bottom:-20px;left:0;color:#444;font-size:12px}
-  .foot-note{text-align:center;font-size:10.5px;color:#777;margin-top:26px}
+  .foot{text-align:center;font-size:10.5px;color:#777;margin-top:30px}
   </style></head><body>
   <div class="wrap">
-    <div class="head">
+    <div class="top">
       <div>
         <div class="brand">南部焦點羽球 穿線服務</div>
         <div class="brand-sub">台南市新營區新進路 10 號<br>TEL 0972-091766</div>
       </div>
-      <div class="right-head">
+      <div class="doc">
         <h2>出貨單</h2>
         <div class="no">${o.order_no||''}</div>
-        <div class="sub">下單 ${createdAt} <span class="pill">${statusText}</span></div>
+        <div class="sub">下單 ${created} <span class="pill">${statusText}</span></div>
       </div>
     </div>
 
-    <div class="info-grid">
-      <div class="info-box">
+    <div class="meta">
+      <div class="box">
         <div class="row"><div class="k">取件人</div><div class="v">${cust.name||''}</div></div>
         <div class="row"><div class="k">電話</div><div class="v">${cust.phone||''}</div></div>
         <div class="row"><div class="k">取件時間</div><div class="v">${o.completed_at?new Date(o.completed_at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}</div></div>
       </div>
-      <div class="info-box">
+      <div class="box">
         <div class="row"><div class="k">支數</div><div class="v">1 支</div></div>
         <div class="row"><div class="k">集點</div><div class="v">累計 ${pointsShow} 支（進度 ${progress}/10）</div></div>
         <div class="row"><div class="k">備註</div><div class="v">${noteText}</div></div>
@@ -371,12 +375,12 @@ function printSlip(o,cust){
     <table class="detail">
       <thead>
         <tr>
-          <th style="width:56px">支次</th>
+          <th style="width:60px">支次</th>
           <th>球拍型號</th>
           <th>線種</th>
-          <th style="width:70px">顏色</th>
-          <th style="width:96px">磅數</th>
-          <th style="width:90px">金額</th>
+          <th style="width:76px">顏色</th>
+          <th style="width:100px">磅數</th>
+          <th style="width:96px">金額</th>
         </tr>
       </thead>
       <tbody>
@@ -391,17 +395,17 @@ function printSlip(o,cust){
       </tbody>
     </table>
 
-    <div class="total-row">
+    <div class="total">
       <div class="label">合計</div>
       <div class="amount">$${o.subtotal||0}</div>
     </div>
 
-    <hr class="dash">
+    <hr class="divider">
 
     <div class="terms">
-      · 球拍超出標定磅數、質量差、明顯損傷、拍釘損壞，或在正常穿線中損壞的球拍，球拍和球線損壞風險顧客自負，費用照常收取。<br>
+      · 球拍超出標定磅數、質量差、明顯損傷、拍釘損壞，或在正常穿線中損壞的球拍，<b>球拍和球線損壞風險顧客自負，費用照常收取</b>。<br>
       · 默認 SZ 穿線法。<br>
-      · 安全下機視為完成穿線服務，取拍請檢查、離店後拍、線概不負責。<br>
+      · <b>安全下機視為完成穿線服務</b>，取拍請檢查、離店後拍、線概不負責。<br>
       · 門市：台南市新營區新進路 10 號｜TEL 0972-091766
       ${o.over_28_confirmed?'<br>· <b>本單已確認超過 28 磅，風險由顧客自負。</b>':''}
     </div>
@@ -412,7 +416,7 @@ function printSlip(o,cust){
       <div class="col"><span>店章：</span></div>
     </div>
 
-    <div class="foot-note">南部焦點羽球 穿線服務 · 本單為取件憑證，請妥善保存</div>
+    <div class="foot">南部焦點羽球 穿線服務 · 本單為取件憑證，請妥善保存</div>
   </div>
   <script>window.onload=()=>{window.print();}<\/script>
   </body></html>`;
