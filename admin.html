@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>南部焦點羽球 JDBadminton 後台</title>
+<script>
+window.CFG={SUPABASE_URL:'https://pjztarywnndfzifvpbty.supabase.co',SUPABASE_ANON_KEY:'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE'};
+window.ADMIN_PASS='ZAQ!23edcxsw';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#0f172a;color:#f1f5f9;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:17px;margin:0}h2{font-size:14px;color:#f59e0b;margin:20px 0 10px}
+small,.muted{color:#94a3b8;font-size:11px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{padding:7px 11px;border-radius:999px;background:#1e293b;font-size:12px;cursor:pointer;border:1px solid transparent}
+.tab.on{border-color:#f59e0b;color:#f59e0b}
+.order{background:#1e293b;border-radius:12px;padding:12px;margin-bottom:10px;border-left:4px solid #94a3b8}
+.order.pending{border-left-color:#f59e0b}
+.order.accepted{border-left-color:#38bdf8}
+.order.stringing{border-left-color:#a78bfa}
+.order.ready{border-left-color:#22c55e}
+.order.completed{border-left-color:#64748b;opacity:.7}
+.order .top{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:4px}
+.order .name{font-size:14px;font-weight:700}
+.order .info{font-size:12px;line-height:1.7;color:#cbd5e1;margin-top:4px}
+.order .warn{color:#fca5a5;font-weight:700}
+.order .price{color:#f59e0b;font-weight:800}
+.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btns button{border:0;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.b1{background:#38bdf8;color:#082f49}.b2{background:#a78bfa;color:#2e1065}.b3{background:#22c55e;color:#052e16}.b4{background:#e2e8f0;color:#0f172a}.b5{background:#7f1d1d;color:#fecaca}
+.box{background:#1e293b;border-radius:12px;padding:12px;font-size:12px;line-height:1.8}
+.login{max-width:320px;margin:80px auto;background:#1e293b;border-radius:12px;padding:20px}
+.login input{width:100%;box-sizing:border-box;background:#273449;border:1px solid #ffffff18;color:#fff;border-radius:8px;padding:10px;margin:8px 0}
+.login button{width:100%;background:#f59e0b;color:#111;border:0;border-radius:8px;padding:12px;font-weight:800;cursor:pointer}
+#app{display:none}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <h1>後台登入</h1>
+  <small>南部焦點羽球 JDBadminton</small>
+  <input id="pw" type="password" placeholder="請輸入後台密碼">
+  <button onclick="tryLogin()">進入</button>
+</div>
+
+<div id="app">
+  <header>
+    <div><h1>3D Badminton 後台</h1><small>接單與集點核銷</small></div>
+    <button onclick="loadOrders()" style="background:#334155;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer">重新整理</button>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+
+  <h2>顧客集點餘額</h2>
+  <div class="box" id="ptsBox">載入中...</div>
+</div>
+
+<script>
+const db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+const LABEL={pending:'待確認',accepted:'已接單',stringing:'穿線中',ready:'待取拍',completed:'已完成',cancelled:'已取消'};
+let ORDERS=[], ADDONS=[], POINTS={}, TAB='pending';
+
+function tryLogin(){
+  const v=document.getElementById('pw').value;
+  if(v===ADMIN_PASS){
+    localStorage.setItem('jd_admin_ok','1');
+    showApp();
+  }else alert('密碼錯誤');
+}
+function showApp(){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  loadOrders();
+}
+if(localStorage.getItem('jd_admin_ok')==='1') showApp();
+
+async function loadOrders(){
+  const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
+  if(error){document.getElementById('list').textContent='讀取失敗：'+error.message;return;}
+  ORDERS=data||[];
+  const {data:ad}=await db.from('addons').select('*');
+  ADDONS=ad||[];
+  const {data:oa}=await db.from('order_addons').select('*');
+  window.ORDER_ADDONS=oa||[];
+  await loadPoints();
+  render();
+}
+
+async function loadPoints(){
+  const {data}=await db.from('customer_points').select('*');
+  POINTS={};
+  (data||[]).forEach(p=>{ if(p.phone) POINTS[p.phone]=p.balance||0; });
+}
+
+function renderTabs(){
+  const tabs=document.getElementById('tabs');
+  tabs.innerHTML='';
+  ['pending','accepted','stringing','ready','completed'].forEach(s=>{
+    const count=ORDERS.filter(o=>o.status===s).length;
+    const el=document.createElement('div');
+    el.className='tab'+(TAB===s?' on':'');
+    el.textContent=LABEL[s]+` (${count})`;
+    el.onclick=()=>{TAB=s;render();};
+    tabs.appendChild(el);
+  });
+}
+
+function render(){
+  renderTabs();
+  const list=document.getElementById('list');
+  const arr=ORDERS.filter(o=>o.status===TAB);
+  if(!arr.length){list.innerHTML='<div class="box">目前沒有工單</div>';}
+  else{
+    list.innerHTML='';
+    arr.forEach(o=>{
+      const el=document.createElement('div');
+      el.className='order '+(o.status||'');
+      const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
+        .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id); return a?a.name:`#${x.addon_id}`;});
+      el.innerHTML=`
+        <div class="top"><div>${o.order_no||''}</div><div>${LABEL[o.status]||o.status}</div></div>
+        <div class="name">${o.racket_brand||''} ${o.racket_model||''}</div>
+        <div class="info">
+          直 ${o.v_tension} / 橫 ${o.h_tension} 磅　穿線法：${o.string_method||''}<br>
+          ${o.self_string?'自備線':(o.is_store_string?'店內線':'')}　${o.method_note||''}<br>
+          ${addons.length?'加購：'+addons.join('、')+'<br>':''}
+          ${o.redeem_point?'<span class="warn">使用 10 送 1 折抵</span><br>':''}
+          ${o.over_28_confirmed?'<span class="warn">⚠️ 超過 28 磅</span><br>':''}
+          <span class="price">$${o.subtotal||0}（未稅）</span>
+        </div>
+        <div class="btns"></div>
+      `;
+      const btns=el.querySelector('.btns');
+      if(o.status==='pending'){
+        addBtn(btns,'接單','b1',()=>setStatus(o,'accepted'));
+        addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
+      }else if(o.status==='accepted'){
+        addBtn(btns,'開始穿線','b2',()=>setStatus(o,'stringing'));
+        addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
+      }else if(o.status==='stringing'){
+        addBtn(btns,'穿線完成','b3',()=>setStatus(o,'ready'));
+      }else if(o.status==='ready'){
+        addBtn(btns,'顧客取拍完成','b4',()=>completeOrder(o));
+      }
+      list.appendChild(el);
+    });
+  }
+
+  const box=document.getElementById('ptsBox');
+  const keys=Object.keys(POINTS);
+  box.innerHTML=keys.length?keys.map(ph=>`${ph}：<b style="color:#f59e0b">${POINTS[ph]}</b> 點`).join('<br>'):'尚無集點紀錄';
+}
+
+function addBtn(parent,label,cls,fn){
+  const b=document.createElement('button');
+  b.className=cls;b.textContent=label;b.onclick=fn;
+  parent.appendChild(b);
+}
+
+async function setStatus(o,status){
+  const patch={status};
+  if(status==='accepted') patch.accepted_at=new Date().toISOString();
+  const {error}=await db.from('orders').update(patch).eq('id',o.id);
+  if(error){alert('更新失敗：'+error.message);return;}
+  await loadOrders();
+}
+
+async function completeOrder(o){
+  if(!confirm('確認顧客已取拍？會寫入集點流水。')) return;
+  const {error}=await db.from('orders').update({status:'completed',completed_at:new Date().toISOString()}).eq('id',o.id);
+  if(error){alert('更新失敗：'+error.message);return;}
+
+  const phone=o.phone || (await getPhone(o.customer_id));
+  const cur=POINTS[phone]||0;
+  let delta=0, type='';
+  if(o.redeem_point){delta=-10;type='redeem';}
+  else if(o.is_store_string){delta=1;type='earn';}
+  if(delta!==0){
+    const bal=Math.max(cur+delta,0);
+    const {error:e2}=await db.from('point_ledger').insert({
+      customer_id:o.customer_id, order_id:o.id, type, delta, balance_after:bal, confirmed_by:'admin'
+    });
+    if(e2) alert('集點寫入失敗：'+e2.message);
+  }
+  await loadOrders();
+}
+
+async function getPhone(cid){
+  if(!cid) return '';
+  const {data}=await db.from('customers').select('phone').eq('id',cid).maybeSingle();
+  return data?.phone||'';
+}
+</script>
+</body>
+</html>
