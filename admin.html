@@ -22,7 +22,7 @@ small,.muted{color:#94a3b8;font-size:11px}
 .order.accepted{border-left-color:#38bdf8}
 .order.stringing{border-left-color:#a78bfa}
 .order.ready{border-left-color:#22c55e}
-.order.completed{border-left-color:#64748b;opacity:.7}
+.order.completed{border-left-color:#64748b;opacity:.75}
 .order .top{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:4px}
 .order .name{font-size:14px;font-weight:700}
 .order .info{font-size:12px;line-height:1.7;color:#cbd5e1;margin-top:4px}
@@ -88,7 +88,15 @@ async function loadOrders(){
   const {data:oa}=await db.from('order_addons').select('*');
   window.ORDER_ADDONS=oa||[];
   await loadPoints();
+  await loadCustomerMap();
   render();
+}
+
+let CUST_MAP={};
+async function loadCustomerMap(){
+  const {data}=await db.from('customers').select('*');
+  CUST_MAP={};
+  (data||[]).forEach(c=>CUST_MAP[c.id]=c);
 }
 
 async function loadPoints(){
@@ -118,16 +126,36 @@ function render(){
   else{
     list.innerHTML='';
     arr.forEach(o=>{
+      const cust=CUST_MAP[o.customer_id]||{};
+      const cname=cust.name||'';
+      const cphone=cust.phone||'';
       const el=document.createElement('div');
       el.className='order '+(o.status||'');
       const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
         .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id); return a?a.name:`#${x.addon_id}`;});
+
+      // 自備線詳情（從 method_note 解析）
+      let stringLine='';
+      if(o.self_string){
+        const note=o.method_note||'';
+        const m=note.match(/自備線[：:]?\s*([^（(]+)/);
+        const detail=m?m[1].trim():note;
+        stringLine=`線材：<b style="color:#f59e0b">自備線</b> ${detail?`（${detail}）`:''}`;
+      }else if(o.is_store_string){
+        const note=o.method_note||'';
+        const cm=note.match(/線色[：:]?\s*([^/]+)/);
+        stringLine=`線材：店內線${cm?`（顏色：${cm[1].trim()}）`:''}`;
+      }else{
+        stringLine=`線材：—`;
+      }
+
       el.innerHTML=`
         <div class="top"><div>${o.order_no||''}</div><div>${LABEL[o.status]||o.status}</div></div>
-        <div class="name">${o.racket_brand||''} ${o.racket_model||''}</div>
+        <div class="name">${cname||'（未填姓名）'}　${cphone||''}</div>
         <div class="info">
+          球拍：${o.racket_brand||''} ${o.racket_model||''}<br>
           直 ${o.v_tension} / 橫 ${o.h_tension} 磅　穿線法：${o.string_method||''}<br>
-          ${o.self_string?'自備線':(o.is_store_string?'店內線':'')}　${o.method_note||''}<br>
+          ${stringLine}<br>
           ${addons.length?'加購：'+addons.join('、')+'<br>':''}
           ${o.redeem_point?'<span class="warn">使用 10 送 1 折抵</span><br>':''}
           ${o.over_28_confirmed?'<span class="warn">⚠️ 超過 28 磅</span><br>':''}
@@ -175,7 +203,8 @@ async function completeOrder(o){
   const {error}=await db.from('orders').update({status:'completed',completed_at:new Date().toISOString()}).eq('id',o.id);
   if(error){alert('更新失敗：'+error.message);return;}
 
-  const phone=o.phone || (await getPhone(o.customer_id));
+  const cust=CUST_MAP[o.customer_id]||{};
+  const phone=cust.phone||o.phone||'';
   const cur=POINTS[phone]||0;
   let delta=0, type='';
   if(o.redeem_point){delta=-10;type='redeem';}
@@ -188,12 +217,6 @@ async function completeOrder(o){
     if(e2) alert('集點寫入失敗：'+e2.message);
   }
   await loadOrders();
-}
-
-async function getPhone(cid){
-  if(!cid) return '';
-  const {data}=await db.from('customers').select('phone').eq('id',cid).maybeSingle();
-  return data?.phone||'';
 }
 </script>
 </body>
