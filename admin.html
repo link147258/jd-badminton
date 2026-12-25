@@ -10,33 +10,81 @@ window.ADMIN_PASS='ZAQ!23edcxsw';
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#0f172a;color:#f1f5f9;padding:14px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-h1{font-size:17px;margin:0}h2{font-size:14px;color:#f59e0b;margin:20px 0 10px}
-small,.muted{color:#94a3b8;font-size:11px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tab{padding:7px 11px;border-radius:999px;background:#1e293b;font-size:12px;cursor:pointer;border:1px solid transparent}
-.tab.on{border-color:#f59e0b;color:#f59e0b}
-.order{background:#1e293b;border-radius:12px;padding:12px;margin-bottom:10px;border-left:4px solid #94a3b8}
-.order.pending{border-left-color:#f59e0b}
-.order.accepted{border-left-color:#38bdf8}
-.order.stringing{border-left-color:#a78bfa}
-.order.ready{border-left-color:#22c55e}
-.order.completed{border-left-color:#64748b;opacity:.75}
-.order .top{display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:4px}
-.order .name{font-size:14px;font-weight:700}
-.order .info{font-size:12px;line-height:1.7;color:#cbd5e1;margin-top:4px}
-.order .warn{color:#fca5a5;font-weight:700}
-.order .price{color:#f59e0b;font-weight:800}
-.btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.btns button{border:0;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
-.b1{background:#38bdf8;color:#082f49}.b2{background:#a78bfa;color:#2e1065}.b3{background:#22c55e;color:#052e16}.b4{background:#e2e8f0;color:#0f172a}.b5{background:#7f1d1d;color:#fecaca}
-.bp{background:#f59e0b;color:#111}.bl{background:#14b8a6;color:#042f2e}
-.box{background:#1e293b;border-radius:12px;padding:12px;font-size:12px;line-height:1.8}
-.login{max-width:320px;margin:80px auto;background:#1e293b;border-radius:12px;padding:20px}
-.login input{width:100%;box-sizing:border-box;background:#273449;border:1px solid #ffffff18;color:#fff;border-radius:8px;padding:10px;margin:8px 0}
-.login button{width:100%;background:#f59e0b;color:#111;border:0;border-radius:8px;padding:12px;font-weight:800;cursor:pointer}
-#app{display:none}
+  :root{
+    --bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#22324d;
+    --text:#eef4ff;--muted:#8ea3c0;--accent:#f6b73c;--good:#3ddc97;--info:#4cc9f0;--purple:#a78bfa;--danger:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding:16px 16px 60px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+  header h1{font-size:18px;margin:0;letter-spacing:.5px}
+  header small{color:var(--muted);font-size:11px}
+  .top-actions{display:flex;gap:8px}
+  .top-actions button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer}
+  .top-actions button:hover{border-color:var(--accent);color:var(--accent)}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{padding:9px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:.15s}
+  .tab:hover{color:var(--text)}
+  .tab.on{border-color:var(--accent);color:var(--accent);background:rgba(246,183,60,.08)}
+
+  .order{
+    background:linear-gradient(180deg,var(--panel),#0f1a2c);
+    border:1px solid var(--line);border-radius:16px;padding:0;margin-bottom:16px;overflow:hidden;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+  .order-head{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:12px 16px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--line);
+  }
+  .order-head .no{font-size:12px;color:var(--muted);font-family:ui-monospace,monospace;letter-spacing:.4px}
+  .order-head .cust{font-size:15px;font-weight:800}
+  .order-head .phone{font-size:12px;color:var(--muted);margin-left:8px}
+  .badge{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .badge.pending{background:rgba(246,183,60,.15);color:var(--accent)}
+  .badge.accepted{background:rgba(76,201,240,.15);color:var(--info)}
+  .badge.stringing{background:rgba(167,139,250,.15);color:var(--purple)}
+  .badge.ready{background:rgba(61,220,151,.15);color:var(--good)}
+  .badge.completed{background:rgba(148,163,184,.15);color:#94a3b8}
+
+  .order-body{padding:14px 16px;display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+  @media(max-width:680px){.order-body{grid-template-columns:1fr}}
+  .block{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .block-title{font-size:11px;color:var(--muted);letter-spacing:.6px;margin-bottom:8px;text-transform:uppercase}
+  .racket{font-size:15px;font-weight:800;margin-bottom:6px}
+  .tension{display:flex;gap:10px;margin:8px 0}
+  .tension .t{flex:1;background:var(--panel2);border-radius:10px;padding:8px 10px;text-align:center}
+  .tension .t small{display:block;color:var(--muted);font-size:10px}
+  .tension .t b{font-size:18px;color:var(--accent)}
+  .kv{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+  .kv:last-child{border-bottom:none}
+  .kv span:first-child{color:var(--muted)}
+  .kv span:last-child{text-align:right;font-weight:600}
+  .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;margin-right:4px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--line)}
+  .tag.warn{background:rgba(255,107,107,.15);color:#ffb3b3;border-color:rgba(255,107,107,.35)}
+  .tag.good{background:rgba(61,220,151,.12);color:#9ff3ce;border-color:rgba(61,220,151,.3)}
+  .price{font-size:18px;font-weight:900;color:var(--accent)}
+
+  .order-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;background:rgba(0,0,0,.12)}
+  .order-foot button{border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;transition:.15s}
+  .order-foot button:hover{filter:brightness(1.08)}
+  .b1{background:var(--info);color:#03212c}
+  .b2{background:var(--purple);color:#1e1040}
+  .b3{background:var(--good);color:#03301f}
+  .b4{background:#e2e8f0;color:#0f172a}
+  .b5{background:#7f1d1d;color:#fecaca}
+  .bp{background:var(--accent);color:#1b1300}
+  .bl{background:#2dd4bf;color:#042f2e}
+
+  .empty{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted);font-size:13px}
+  .login{max-width:340px;margin:90px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .login h1{font-size:18px;margin:0 0 4px}
+  .login small{color:var(--muted)}
+  .login input{width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px;margin:14px 0;font-size:14px}
+  .login button{width:100%;background:var(--accent);color:#111;border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer}
+  #app{display:none}
+  h2{font-size:13px;color:var(--accent);margin:24px 0 10px;letter-spacing:.6px}
+  .points-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:12px;line-height:1.9}
 </style>
 </head>
 <body>
@@ -50,15 +98,17 @@ small,.muted{color:#94a3b8;font-size:11px}
 
 <div id="app">
   <header>
-    <div><h1>3D Badminton 後台</h1><small>接單與集點核銷</small></div>
-    <button onclick="loadOrders()" style="background:#334155;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer">重新整理</button>
+    <div><h1>3D Badminton 後台</h1><small>接單・穿線進度・集點核銷</small></div>
+    <div class="top-actions">
+      <button onclick="loadOrders()">重新整理</button>
+    </div>
   </header>
 
   <div class="tabs" id="tabs"></div>
   <div id="list"></div>
 
   <h2>顧客集點餘額</h2>
-  <div class="box" id="ptsBox">載入中...</div>
+  <div class="points-box" id="ptsBox">載入中...</div>
 </div>
 
 <script>
@@ -80,7 +130,7 @@ if(localStorage.getItem('jd_admin_ok')==='1') showApp();
 
 async function loadOrders(){
   const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
-  if(error){document.getElementById('list').textContent='讀取失敗：'+error.message;return;}
+  if(error){document.getElementById('list').innerHTML=`<div class="empty">讀取失敗：${error.message}</div>`;return;}
   ORDERS=data||[];
   const {data:ad}=await db.from('addons').select('*');
   ADDONS=ad||[];
@@ -99,79 +149,96 @@ function renderTabs(){
     const count=ORDERS.filter(o=>o.status===s).length;
     const el=document.createElement('div');
     el.className='tab'+(TAB===s?' on':'');
-    el.textContent=LABEL[s]+` (${count})`;
+    el.textContent=`${LABEL[s]} (${count})`;
     el.onclick=()=>{TAB=s;render();};
     tabs.appendChild(el);
   });
+}
+
+function lineDetail(o){
+  if(o.self_string){
+    const note=o.method_note||'';
+    const m=note.match(/自備線[：:]?\s*([^（(]+)/);
+    const detail=m?m[1].trim():note;
+    return `自備線 ${detail||''}`;
+  }
+  const note=o.method_note||'';
+  const cm=note.match(/線色[：:]?\s*([^/]+)/);
+  return `店內線${cm?`（${cm[1].trim()}）`:''}`;
 }
 
 function render(){
   renderTabs();
   const list=document.getElementById('list');
   const arr=ORDERS.filter(o=>o.status===TAB);
-  if(!arr.length){list.innerHTML='<div class="box">目前沒有工單</div>';}
-  else{
-    list.innerHTML='';
-    arr.forEach(o=>{
-      const cust=CUST_MAP[o.customer_id]||{};
-      const cname=cust.name||'';
-      const cphone=cust.phone||'';
-      const el=document.createElement('div');
-      el.className='order '+(o.status||'');
-      const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
-        .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return a?a.name:`#${x.addon_id}`;});
-
-      let stringLine='';
-      if(o.self_string){
-        const note=o.method_note||'';
-        const m=note.match(/自備線[：:]?\s*([^（(]+)/);
-        const detail=m?m[1].trim():note;
-        stringLine=`線材：<b style="color:#f59e0b">自備線</b> ${detail?`（${detail}）`:''}`;
-      }else if(o.is_store_string){
-        const note=o.method_note||'';
-        const cm=note.match(/線色[：:]?\s*([^/]+)/);
-        stringLine=`線材：店內線${cm?`（顏色：${cm[1].trim()}）`:''}`;
-      }else stringLine='線材：—';
-
-      el.innerHTML=`
-        <div class="top"><div>${o.order_no||''}</div><div>${LABEL[o.status]||o.status}</div></div>
-        <div class="name">${cname||'（未填姓名）'}　${cphone||''}</div>
-        <div class="info">
-          球拍：${o.racket_brand||''} ${o.racket_model||''}<br>
-          直 ${o.v_tension} / 橫 ${o.h_tension} 磅　穿線法：${o.string_method||''}<br>
-          ${stringLine}<br>
-          ${addons.length?'加購：'+addons.join('、')+'<br>':''}
-          ${o.redeem_point?'<span class="warn">使用 10 送 1 折抵</span><br>':''}
-          ${o.over_28_confirmed?'<span class="warn">⚠️ 超過 28 磅</span><br>':''}
-          <span class="price">$${o.subtotal||0}（未稅）</span>
+  if(!arr.length){list.innerHTML='<div class="empty">目前沒有工單</div>';return;}
+  list.innerHTML='';
+  arr.forEach(o=>{
+    const cust=CUST_MAP[o.customer_id]||{};
+    const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
+      .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return a?a.name:`#${x.addon_id}`;});
+    const el=document.createElement('div');
+    el.className='order';
+    el.innerHTML=`
+      <div class="order-head">
+        <div>
+          <div class="no">${o.order_no||''}</div>
+          <div class="cust">${cust.name||'（未填姓名）'}<span class="phone">${cust.phone||''}</span></div>
         </div>
-        <div class="btns"></div>
-      `;
-      const btns=el.querySelector('.btns');
-      if(o.status==='pending'){
-        addBtn(btns,'接單','b1',()=>setStatus(o,'accepted'));
-        addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
-      }else if(o.status==='accepted'){
-        addBtn(btns,'開始穿線','b2',()=>setStatus(o,'stringing'));
-        addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
-        addBtn(btns,'標籤 40×30','bl',()=>printLabel(o,cust));
-        addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
-      }else if(o.status==='stringing'){
-        addBtn(btns,'穿線完成','b3',()=>setStatus(o,'ready'));
-        addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
-        addBtn(btns,'標籤 40×30','bl',()=>printLabel(o,cust));
-      }else if(o.status==='ready'){
-        addBtn(btns,'顧客取拍完成','b4',()=>completeOrder(o));
-        addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
-        addBtn(btns,'標籤 40×30','bl',()=>printLabel(o,cust));
-      }
-      list.appendChild(el);
-    });
-  }
+        <div class="badge ${o.status||''}">${LABEL[o.status]||o.status}</div>
+      </div>
+
+      <div class="order-body">
+        <div class="block">
+          <div class="block-title">球拍 / 磅數</div>
+          <div class="racket">${o.racket_brand||''} ${o.racket_model||''}</div>
+          <div class="tension">
+            <div class="t"><small>直線</small><b>${o.v_tension}</b></div>
+            <div class="t"><small>橫線</small><b>${o.h_tension}</b></div>
+          </div>
+          <div class="kv"><span>穿線法</span><span>${o.string_method||''}</span></div>
+          <div class="kv"><span>線材</span><span>${lineDetail(o)}</span></div>
+          <div class="kv"><span>LINE</span><span>${cust.line_id||'—'}</span></div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">費用 / 備註</div>
+          <div style="margin-bottom:8px">
+            ${addons.length?addons.map(a=>`<span class="tag">${a}</span>`).join(''):'<span class="muted" style="font-size:12px;color:var(--muted)">無加購</span>'}
+          </div>
+          ${o.redeem_point?'<span class="tag warn">使用 10 送 1 折抵</span>':''}
+          ${o.over_28_confirmed?'<span class="tag warn">⚠️ 超過 28 磅</span>':''}
+          ${o.is_store_string?'<span class="tag good">店內線計點</span>':''}
+          <div class="kv" style="margin-top:8px"><span>總額（未稅）</span><span class="price">$${o.subtotal||0}</span></div>
+        </div>
+      </div>
+
+      <div class="order-foot"></div>
+    `;
+    const btns=el.querySelector('.order-foot');
+    if(o.status==='pending'){
+      addBtn(btns,'接單','b1',()=>setStatus(o,'accepted'));
+      addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
+    }else if(o.status==='accepted'){
+      addBtn(btns,'開始穿線','b2',()=>setStatus(o,'stringing'));
+      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'標籤 40×30','bl',()=>printLabel(o,cust));
+      addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
+    }else if(o.status==='stringing'){
+      addBtn(btns,'穿線完成','b3',()=>setStatus(o,'ready'));
+      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'標籤 40×30','bl',()=>printLabel(o,cust));
+    }else if(o.status==='ready'){
+      addBtn(btns,'顧客取拍完成','b4',()=>completeOrder(o));
+      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'標籤 40×30','bl',()=>printLabel(o,cust));
+    }
+    list.appendChild(el);
+  });
 
   const box=document.getElementById('ptsBox');
   const keys=Object.keys(POINTS);
-  box.innerHTML=keys.length?keys.map(ph=>`${ph}：<b style="color:#f59e0b">${POINTS[ph]}</b> 點`).join('<br>'):'尚無集點紀錄';
+  box.innerHTML=keys.length?keys.map(ph=>`${ph}：<b style="color:var(--accent)">${POINTS[ph]}</b> 點`).join('<br>'):'尚無集點紀錄';
 }
 
 function addBtn(parent,label,cls,fn){
@@ -191,7 +258,7 @@ async function completeOrder(o){
   const {error}=await db.from('orders').update({status:'completed',completed_at:new Date().toISOString()}).eq('id',o.id);
   if(error){alert('更新失敗：'+error.message);return;}
   const cust=CUST_MAP[o.customer_id]||{};
-  const phone=cust.phone||o.phone||'';
+  const phone=cust.phone||'';
   const cur=POINTS[phone]||0;
   let delta=0,type='';
   if(o.redeem_point){delta=-10;type='redeem';}
@@ -204,18 +271,6 @@ async function completeOrder(o){
     if(e2) alert('集點寫入失敗：'+e2.message);
   }
   await loadOrders();
-}
-
-function lineDetail(o){
-  if(o.self_string){
-    const note=o.method_note||'';
-    const m=note.match(/自備線[：:]?\s*([^（(]+)/);
-    const detail=m?m[1].trim():note;
-    return `自備線 ${detail||''}`;
-  }
-  const note=o.method_note||'';
-  const cm=note.match(/線色[：:]?\s*([^/]+)/);
-  return `店內線${cm?`（${cm[1].trim()}）`:''}`;
 }
 
 function printSlip(o,cust){
