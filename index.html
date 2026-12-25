@@ -295,8 +295,24 @@ async function submitOrder(){
     self_string:S.self,is_store_string:!!S.str&&!S.self,
     subtotal:total(),over_28_confirmed:over,redeem_point:redeem,status:'pending'
   });
-
   if(error){alert('送出失敗：'+error.message);btn.disabled=false;btn.textContent='送出預約';return;}
+
+  const chosen=addons();
+  if(chosen.length){
+    const {data:o}=await db.from('orders').select('id').eq('order_no',no).maybeSingle();
+    if(o?.id){
+      const {data:allAddons}=await db.from('addons').select('id,name').eq('active',true);
+      const map={};
+      (allAddons||[]).forEach(a=>map[a.name]=a.id);
+      const rows=chosen
+        .filter(a=>map[a.n])
+        .map(a=>({order_id:o.id,addon_id:map[a.n],price_snapshot:a.p}));
+      if(rows.length){
+        const {error:e2}=await db.from('order_addons').insert(rows);
+        if(e2) console.warn('加購明細寫入失敗', e2.message);
+      }
+    }
+  }
 
   const lines=[
     `工單號：${no}`,
@@ -308,8 +324,8 @@ async function submitOrder(){
     `磅數：直 ${v} / 橫 ${h}`,
     `穿線法：${m==='其他'?'其他：'+note:m}`,
     S.self?`線材：自備線 ${document.getElementById('selfB').value.trim()} ${document.getElementById('selfM').value.trim()}（$200，不計點）`:`線材：${S.str.b} ${S.str.m} ${S.str.g}mm $${S.str.p}（顏色：${color}）`,
-    addons().length?'加購：'+addons().map(a=>`${a.n} +$${a.p}`).join('、'):'',
-    redeem?'集點：使用 10 送 1 折抵':'',
+    chosen.length?'加購：'+chosen.map(a=>`${a.n} +$${a.p}`).join('、'):'',
+    redeem?'集點：使用 10 送 1 折抵（現場核對）':'',
     `總額：$${total()}（未稅／到店付款）`,
     over?'⚠️ 超過 28 磅，需二次確認':''
   ].filter(Boolean);
