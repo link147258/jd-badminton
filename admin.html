@@ -495,24 +495,16 @@ function printLabel(o,cust){
   const racketPart=parts.find(p=>/^拍\d+:/.test(p))||'';
 
   let stringName='',color='';
-  if(racketPart){
-    const sm=racketPart.match(/(線材:|自備線:)\s*([^\s]+(?:\s[^\s]+)?)(?:\s+線色:([^\s]+))?/);
-    if(sm){
-      stringName=sm[2].trim();
-      color=sm[3]||'';
-    }
+  const sm=racketPart.match(/線材:(.*?)(?:\s+線色:([^\s/|]+))?(?:\s|$)/);
+  if(sm){
+    stringName=sm[1].trim();
+    color=sm[2]||'';
   }
   if(!stringName){
-    const sm2=(racketPart.match(/(線材:|自備線:)(.*)$/)||[])[2]||'';
-    stringName=sm2.replace(/線色:.*/,'').trim();
-    const cm=sm2.match(/線色:([^\s/|]+)/);
-    if(cm)color=cm[1];
+    const sm2=racketPart.match(/自備線:(.*?)(?:\s|$)/);
+    if(sm2) stringName='自備線 '+sm2[1].trim();
   }
-  if(!stringName){
-    stringName=o.racket_brand||'';
-    const cm=note.match(/線色:([^\s/|]+)/);
-    if(cm)color=cm[1];
-  }
+  if(!stringName) stringName=o.racket_brand||'';
   const lineText=[stringName,color?`（${color}）`:''].filter(Boolean).join('');
   const paid=isPaid(o);
 
