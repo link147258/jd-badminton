@@ -23,7 +23,6 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto S
 .header h1{font-size:18px;margin:0}
 .header small{opacity:.85;font-size:11px;display:block;margin-top:2px}
 .header button{background:#fff;color:var(--green);border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}
-
 .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:10px}
 @media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 .stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
@@ -33,7 +32,6 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto S
 .stat-value{font-size:22px;font-weight:900;line-height:1.1}
 .stat-sub{font-size:11px;color:var(--muted);margin-top:6px}
 .stat-card.dark .stat-sub{color:#d7eee2}
-
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
@@ -89,7 +87,7 @@ table.list tr:last-child td{border-bottom:none}
 <div class="login" id="login">
   <h1>穿線訂單後台</h1>
   <small style="color:#6b7c72">南部焦點羽球</small>
-  <input id="pw" type="password" placeholder="請輸入後台密碼">
+  <input id="pw" type="password" placeholder="請輸入後台密碼" onkeydown="if(event.key==='Enter')tryLogin()">
   <button onclick="tryLogin()">進入</button>
 </div>
 
@@ -425,9 +423,7 @@ async function restoreOrder(o){
 }
 
 async function setStatus(o,status){
-  if(status==='cancelled'){
-    if(!confirm('確定要取消這張工單？')) return;
-  }
+  if(status==='cancelled'&&!confirm('確定要取消這張工單？')) return;
   const patch={status};
   if(status==='accepted') patch.accepted_at=new Date().toISOString();
   const {error}=await db.from('orders').update(patch).eq('id',o.id);
@@ -473,13 +469,12 @@ function exportCSV(){
   a.click();
 }
 
-/* ========== 穿線服務工單列印（照截圖版面） ========== */
+/* ===== 穿線服務工單列印 ===== */
 function printSlip(o,cust){
   const note=o.method_note||'';
   const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
     .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return a?a.name:'加購項目';});
 
-  // 解析多拍明細
   const parts=note.split(' | ').filter(Boolean);
   const racketParts=parts.filter(p=>/^拍\d+:/.test(p));
   const cover=parts.find(p=>p.startsWith('收拍套:'))||'';
@@ -515,6 +510,6 @@ function printSlip(o,cust){
 
   const phone=cust.phone||'';
   const points=POINTS[phone]||0;
-  const count=Math.max(points,0);
+  const progress=Math.min(points,10);
   const created=o.created_at?new Date(o.created_at).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  const completeTime=o.completed_at?new Date(o.completed_at).toLocaleString('zh-TW',{month:'numeric',
+  const complete=o.completed_at?new Date(o.completed_at).toLocaleString('zh-TW',{month:'numeric
