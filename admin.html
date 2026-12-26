@@ -83,10 +83,11 @@ table.list tr:last-child td{border-bottom:none}
 
 <div id="app">
   <div class="header">
-    <div><h1>穿線訂單後台</h1><small>南部焦點羽球</small></div>
+  <div><h1>穿線訂單後台</h1><small>南部焦點羽球</small></div>
+  <div style="display:flex;gap:8px">
     <button onclick="loadOrders()">重新整理</button>
+    <button onclick="logout()" style="background:#b91c1c;color:#fff">登出</button>
   </div>
-  <div id="content"></div>
 </div>
 
 <script>
