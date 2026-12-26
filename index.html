@@ -162,6 +162,17 @@ let db=null;
 try{if(window.supabase&&window.CFG&&CFG.SUPABASE_URL.startsWith('http'))db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);}catch(e){}
 let S={str:null,self:false,color:null,pts:0,user:null};
 
+async function refreshPoints(){
+  const phone=document.getElementById('phone').value.trim();
+  if(!phone||!db){S.pts=0;upd();return;}
+  try{
+    const {data,error}=await db.from('customer_points').select('balance').eq('phone',phone).maybeSingle();
+    if(error) console.warn('讀取點數失敗',error.message);
+    S.pts=data?.balance||0;
+  }catch(e){S.pts=0;}
+  upd();
+}
+
 function pickString(el){
   S.self=false;S.color=null;
   document.getElementById('selfBtn').classList.remove('sel');
@@ -240,7 +251,11 @@ function getColor(){
 function upd(){
   document.getElementById('pts').textContent=S.pts;
   document.getElementById('gain').textContent=(S.str&&!S.self)?1:0;
-  if(!(S.pts>=10&&S.str&&!S.self))document.getElementById('redeem').checked=false;
+  const redeem=document.getElementById('redeem');
+  const canRedeem=(S.pts>=10&&S.str&&!S.self);
+  if(!canRedeem) redeem.checked=false;
+  redeem.disabled=!canRedeem;
+
   document.getElementById('total').textContent='$'+total();
   const v=+document.getElementById('vT').value||0,h=+document.getElementById('hT').value||0;
   document.getElementById('warn').classList.toggle('on',v>28||h>28);
@@ -261,6 +276,14 @@ function upd(){
 ['rBrand','method'].forEach(id=>document.getElementById(id).addEventListener('change',upd));
 document.getElementById('agree').addEventListener('change',upd);
 
+// 電話輸入完或離開欄位時查點數
+document.getElementById('phone').addEventListener('blur',refreshPoints);
+document.getElementById('phone').addEventListener('change',refreshPoints);
+document.getElementById('phone').addEventListener('input',e=>{
+  const val=e.target.value.trim();
+  if(val.length>=10) refreshPoints();
+});
+
 async function initLIFF(){
   try{
     if(!window.liff||!CFG.LIFF_ID)return;
@@ -272,7 +295,8 @@ async function initLIFF(){
         if(data){document.getElementById('name').value=data.name||p.displayName;
           document.getElementById('phone').value=data.phone||'';
           document.getElementById('line').value=data.line_id||'';
-          if(data.phone){const{data:pt}=await db.from('customer_points').select('balance').eq('phone',data.phone).maybeSingle();S.pts=pt?.balance||0;}}
+          if(data.phone) await refreshPoints();
+        }
       }
       upd();
     }
