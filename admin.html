@@ -294,6 +294,110 @@ function exportCSV(){
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
   a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
+  function printSlip(o,cust){
+  const note=o.method_note||'';
+  const parts=note.split(' | ').filter(Boolean);
+  const rackets=parts.filter(p=>/^拍\d+:/.test(p));
+  const other=parts.filter(p=>!/^拍\d+:/.test(p)).join(' / ');
+  const phone=cust.phone||'';
+  const pts=POINTS[phone]||0;
+  const progress=Math.min(pts,10);
+  const d=new Date(o.created_at);
+  const created=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  const done=o.completed_at?new Date(o.completed_at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+  const statusText=LABEL[o.status]||o.status||'';
+
+  let rows='';
+  if(rackets.length){
+    rows=rackets.map((p,i)=>{
+      const c=p.replace(/^拍\d+:/,'').trim();
+      const m=c.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
+      if(!m)return `<tr><td>${i+1}</td><td class="l">${c}</td><td class="l">—</td><td>—</td><td>—</td><td class="r">${i===0?'$'+(o.subtotal||0):''}</td></tr>`;
+      const rest=m[4];
+      const sm=rest.match(/^(.*?)\s+(線材:|自備線:)(.*)$/);
+      let line=sm?sm[2]+sm[3]:'—',color='—';
+      if(sm){const cm=line.match(/線色:([^\s/|]+)/);if(cm){color=cm[1];line=line.replace(/\s*線色:[^\s/|]+/,'');}line=line.replace(/線材:/,'').trim();}
+      return `<tr><td>${i+1}</td><td class="l">${m[1]}</td><td class="l">${line}</td><td>${color}</td><td>直${m[2]}/橫${m[3]}</td><td class="r">${i===0?'$'+(o.subtotal||0):''}</td></tr>`;
+    }).join('');
+  }else{
+    rows=`<tr><td>1</td><td class="l">${o.racket_brand||''} ${o.racket_model||''}</td><td class="l">${parseLineDetail(o)}</td><td>—</td><td>直${o.v_tension}/橫${o.h_tension}</td><td class="r">$${o.subtotal||0}</td></tr>`;
+  }
+
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>穿線服務工單 ${o.order_no}</title>
+  <style>
+  @page{size:A4;margin:14mm}*{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang TC",sans-serif;color:#111}
+  .wrap{max-width:780px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1b5e42;padding-bottom:10px}
+  .brand{font-size:20px;font-weight:900}
+  .sub{font-size:11px;color:#555;margin-top:6px;line-height:1.7}
+  .doc{text-align:right}.doc h2{margin:0;font-size:22px;letter-spacing:3px;color:#1b5e42}
+  .doc .no{font-size:12px;font-weight:800;margin-top:4px}.doc .meta{font-size:11px;color:#666;margin-top:4px}
+  .pill{display:inline-block;background:#e9f2ed;color:#1b5e42;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .box{border:1px solid #d6dee5;border-radius:10px;padding:10px 12px}
+  .row{display:flex;gap:8px;font-size:12.5px;padding:3px 0}.k{width:66px;color:#666}.v{font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  th,td{border:1px solid #cfd8e0;padding:9px 8px;text-align:center}
+  th{background:#eef3f6;color:#2f4f43}
+  td.l{text-align:left}td.r{text-align:right}
+  .total{display:flex;justify-content:flex-end;gap:10px;margin:12px 0;font-size:22px;font-weight:900;color:#1b5e42}
+  .terms{font-size:11px;color:#444;line-height:1.8;border-top:1px dashed #9aa7b2;padding-top:10px;margin-top:10px}
+  .sign{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:30px;font-size:12px}
+  .sign .col{border-bottom:1px solid #333;padding-bottom:26px;position:relative}
+  .sign .col span{position:absolute;bottom:-20px;left:0;color:#444;font-size:12px}
+  .foot{text-align:center;font-size:10.5px;color:#777;margin-top:26px}
+  </style></head><body>
+  <div class="wrap">
+    <div class="top">
+      <div><div class="brand">南部焦點羽球 穿線服務</div><div class="sub">台南市新營區新進路10號<br>TEL 0972-091766</div></div>
+      <div class="doc"><h2>穿線服務工單</h2><div class="no">${o.order_no||''}</div><div class="meta">下單 ${created} <span class="pill">${statusText}</span></div></div>
+    </div>
+    <div class="grid">
+      <div class="box">
+        <div class="row"><div class="k">取件人</div><div class="v">${cust.name||''}</div></div>
+        <div class="row"><div class="k">電話</div><div class="v">${phone}</div></div>
+        <div class="row"><div class="k">取件時間</div><div class="v">${done}</div></div>
+      </div>
+      <div class="box">
+        <div class="row"><div class="k">支數</div><div class="v">${rackets.length||1} 支</div></div>
+        <div class="row"><div class="k">集點</div><div class="v">累計 ${pts} 支（進度 ${progress}/10）</div></div>
+        <div class="row"><div class="k">備註</div><div class="v">${other||'—'}</div></div>
+      </div>
+    </div>
+    <table><thead><tr><th style="width:56px">支次</th><th>球拍型號</th><th>線種</th><th style="width:70px">顏色</th><th style="width:96px">磅數</th><th style="width:90px">金額</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="total"><div>合計</div><div>$${o.subtotal||0}</div></div>
+    <div class="terms">
+      · 球拍超出標定磅數、質量差、明顯損傷、拍釘損壞，或在正常穿線中損壞的球拍，球拍和球線損壞風險顧客自負，費用照常收取。<br>
+      · 默認 SZ 穿線法。<br>
+      · 安全下機視為完成穿線服務，取拍請檢查、離店後拍、線概不負責。<br>
+      · 門市：台南市新營區新進路 10 號｜TEL 0972-091766
+    </div>
+    <div class="sign">
+      <div class="col"><span>客人簽收：</span></div>
+      <div class="col"><span>取件日期：</span></div>
+      <div class="col"><span>店章：</span></div>
+    </div>
+    <div class="foot">南部焦點羽球 穿線服務 · 本單為取件憑證，請妥善保存</div>
+  </div>
+  <script>window.onload=()=>window.print();<\/script>
+  </body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();
+}
+
+function printLabel(o,cust){
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
+  <style>@page{size:40mm 30mm;margin:0}body{margin:0;font-family:sans-serif;color:#000}
+  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;font-size:7.5pt}</style></head><body>
+  <div class="lbl">
+    <div>${o.order_no}</div>
+    <div><b>${cust.name||''} ${(cust.phone||'').slice(-3)}</b></div>
+    <div>${o.racket_brand||''} ${o.racket_model||''}</div>
+    <div>直${o.v_tension}/橫${o.h_tension}磅</div>
+  </div>
+  <script>window.onload=()=>window.print();<\/script></body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();
+}
 </script>
 </body>
 </html>
