@@ -395,21 +395,20 @@ function exportCSV(){
   a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 
-/* 移除線材字串裡多餘的斜線 */
 function cleanLineName(s){
-  return (s||'').replace(/／/g,'/').replace(/\s*\/\s*$/,'').replace(/\/\s*$/, '').trim();
+  return (s||'').replace(/／/g,'/').replace(/\s*\/\s*$/,'').replace(/\/\s*$/,'').trim();
 }
 function parseRacketString(part){
   const s=(part||'').replace(/\s+/g,' ');
   let line='',color='';
   const selfM=s.match(/自備線[:：]\s*(.+)$/);
-  if(selfM) return {line:cleanLineName(selfM[1]),color:''};
+  if(selfM)return {line:cleanLineName(selfM[1]),color:''};
   const lm=s.match(/線材[:：]\s*(.+)$/);
   if(lm){
     let rest=lm[1].trim();
     const cm=rest.match(/線色[:：]\s*([^\s|]+)/);
     if(cm){color=cm[1].trim();line=rest.slice(0,cm.index).trim();}
-    else{line=rest.split(/\s+(?:備註|收拍套|其他備註|收款)[:：]/)[0].trim();}
+    else{line=rest.split(/\s+(?:備註|收拍套|其他備註|收款|加購)[:：]/)[0].trim();}
   }
   if(!color){const cm2=s.match(/線色[:：]\s*([^\s|]+)/);if(cm2)color=cm2[1].trim();}
   if(!line){
@@ -417,6 +416,11 @@ function parseRacketString(part){
     if(m2)line=m2[0].replace(/線色[:：].*/,'').trim();
   }
   return {line:cleanLineName(line),color};
+}
+function parseAddonsText(o){
+  const note=o.method_note||'';
+  const m=note.match(/加購[:：]\s*([^|]+)/);
+  return m?m[1].trim():'';
 }
 
 async function fixOldNotes(){
@@ -449,7 +453,9 @@ function printSlip(o,cust){
   const note=o.method_note||'';
   const parts=note.split(' | ').filter(Boolean);
   const rackets=parts.filter(p=>/^拍\d+:/.test(p));
-  const other=parts.filter(p=>!/^拍\d+:/.test(p)&&!/^收款:/.test(p)).join(' / ');
+  const otherParts=parts.filter(p=>!/^拍\d+:/.test(p)&&!/^收款:/.test(p));
+  const addonsText=parseAddonsText(o);
+  const other=[otherParts.filter(p=>!/^加購[:：]/.test(p)).join(' / '),addonsText?'加購：'+addonsText:''].filter(Boolean).join(' / ')||'—';
   const paid=isPaid(o);
   const phone=cust.phone||'';
   const pts=POINTS[phone]||0;
