@@ -393,31 +393,27 @@ function exportCSV(){
   a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 
-/* 完整抓取 品牌+型號 與 顏色 */
+/* 完整解析 線材 與 線色（不靠空白切詞） */
 function parseRacketString(part){
-  const s=part||'';
+  const s=(part||'').replace(/\s+/g,' ');
   let line='',color='';
-  const selfM=s.match(/自備線:([^|]+)/);
+  const selfM=s.match(/自備線[:：]\s*(.+)$/);
   if(selfM) return {line:selfM[1].trim(),color:''};
 
-  // 先把 線材: 後面全部抓出來
-  const lm=s.match(/線材:(.+)$/);
+  const lm=s.match(/線材[:：]\s*(.+)$/);
   if(lm){
     let rest=lm[1].trim();
-    // 用 線色: 切開
-    const ci=rest.indexOf('線色:');
-    if(ci>=0){
-      line=rest.slice(0,ci).trim();
-      color=rest.slice(ci+3).trim().split(/\s/)[0];
+    const cm=rest.match(/線色[:：]\s*([^\s|]+)/);
+    if(cm){
+      color=cm[1].trim();
+      line=rest.slice(0,cm.index).trim();
     }else{
-      // 沒有顏色時，可能後面接其他關鍵字
-      rest=rest.split(/\s+(?:備註|收拍套|其他備註|收款):/)[0];
-      line=rest.trim();
+      line=rest.split(/\s+(?:備註|收拍套|其他備註|收款)[:：]/)[0].trim();
     }
   }
-  if(!line){
-    const ci2=s.indexOf('線色:');
-    if(ci2>=0) color=s.slice(ci2+3).trim().split(/\s/)[0];
+  if(!color){
+    const cm2=s.match(/線色[:：]\s*([^\s|]+)/);
+    if(cm2) color=cm2[1].trim();
   }
   return {line,color};
 }
