@@ -3,38 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>南部焦點羽球 JDBadminton 後台</title>
+<title>穿線訂單後台｜南部焦點羽球</title>
 <script>
-window.CFG={SUPABASE_URL:'https://pjztarywnndfzifvpbty.supabase.co',SUPABASE_ANON_KEY:'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE'};
+window.CFG={
+  SUPABASE_URL:'https://pjztarywnndfzifvpbty.supabase.co',
+  SUPABASE_ANON_KEY:'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE'
+};
 window.ADMIN_PASS='ZAQ!23edcxsw';
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --bg:#f4f7f5;--card:#ffffff;--line:#dce5df;--text:#1f2a24;--muted:#6b7c72;
-  --green:#1b5e42;--green2:#2e7d5b;--greenbg:#e8f3ee;--red:#b42318;--orange:#c25e00;--blue:#2563eb;
+  --bg:#f4f7f5;--card:#fff;--line:#dce5df;--text:#1f2a24;--muted:#6b7c72;
+  --green:#1b5e42;--green2:#2e7d5b;--blue:#2563eb;--red:#b42318;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding:16px 16px 60px}
-.header{background:var(--green);color:#fff;border-radius:0 0 18px 18px;padding:16px 20px;margin:-16px -16px 16px;display:flex;justify-content:space-between;align-items:center}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding:0 16px 60px}
+.header{background:var(--green);color:#fff;padding:16px 20px;margin:0 -16px 16px;display:flex;justify-content:space-between;align-items:center}
 .header h1{font-size:18px;margin:0}
-.header small{opacity:.8;font-size:11px;display:block;margin-top:2px}
+.header small{opacity:.85;font-size:11px;display:block;margin-top:2px}
 .header button{background:#fff;color:var(--green);border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}
-
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
 .card-title{font-size:13px;font-weight:800;margin-bottom:2px}
 .card-sub{font-size:11px;color:var(--muted)}
 .card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
-
 .bars{display:flex;align-items:flex-end;gap:4px;height:110px;border-bottom:1px solid var(--line);padding:0 4px}
 .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:6px}
 .bar .fill{width:100%;max-width:16px;background:var(--green2);border-radius:4px 4px 0 0;min-height:2px}
 .bar .fill.blue{background:var(--blue)}
 .bar .lbl{font-size:9px;color:var(--muted);margin-top:4px;white-space:nowrap}
 .empty-chart{height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
-
 .member-row{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1fr 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
 .member-row:last-child{border-bottom:none}
 .member-name{font-weight:800}
@@ -43,13 +43,11 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto S
 .progress .in{height:100%;background:var(--green2);border-radius:999px}
 .free-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#eef2f0;color:var(--muted);font-size:11px;font-weight:700}
 .free-tag.ready{background:#dcfce7;color:#166534}
-
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-.filters input[type=month],.filters select{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--text)}
+.filters input[type=month]{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--text)}
 .chip{padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}
 .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
 .btn-export{background:var(--green);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-left:auto}
-
 .table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
 table.list{width:100%;border-collapse:collapse;min-width:1100px;font-size:12.5px}
 table.list th{background:#f0f5f2;color:#4a5f53;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px}
@@ -68,7 +66,6 @@ table.list tr:last-child td{border-bottom:none}
 .actions{display:flex;gap:5px;flex-wrap:wrap}
 .actions button{border:0;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .b1{background:#3b82f6;color:#fff}.b2{background:#8b5cf6;color:#fff}.b3{background:#22c55e;color:#fff}.b4{background:#e5e7eb;color:#111}.b5{background:#b91c1c;color:#fff}.bp{background:#f59e0b;color:#111}.bl{background:#14b8a6;color:#fff}
-
 .login{max-width:340px;margin:90px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
 .login h1{font-size:18px;margin:0 0 4px}
 .login input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px;margin:14px 0;font-size:14px}
@@ -87,10 +84,7 @@ table.list tr:last-child td{border-bottom:none}
 
 <div id="app">
   <div class="header">
-    <div>
-      <h1>穿線訂單後台</h1>
-      <small>南部焦點羽球</small>
-    </div>
+    <div><h1>穿線訂單後台</h1><small>南部焦點羽球</small></div>
     <button onclick="loadOrders()">重新整理</button>
   </div>
 
@@ -99,20 +93,14 @@ table.list tr:last-child td{border-bottom:none}
   <div class="grid2">
     <div class="card">
       <div class="card-head">
-        <div>
-          <div class="card-title">本月每日金額</div>
-          <div class="card-sub" id="monthSum">合計 $0・0 支</div>
-        </div>
+        <div><div class="card-title">本月每日金額</div><div class="card-sub" id="monthSum">合計 $0・0 支</div></div>
         <div class="card-sub" id="monthLabel"></div>
       </div>
       <div id="monthChart"></div>
     </div>
     <div class="card">
       <div class="card-head">
-        <div>
-          <div class="card-title">今年每月金額</div>
-          <div class="card-sub" id="yearSum">合計 $0・0 支</div>
-        </div>
+        <div><div class="card-title">今年每月金額</div><div class="card-sub" id="yearSum">合計 $0・0 支</div></div>
         <div class="card-sub" id="yearLabel"></div>
       </div>
       <div id="yearChart"></div>
@@ -121,10 +109,7 @@ table.list tr:last-child td{border-bottom:none}
 
   <div class="card" style="margin-bottom:14px">
     <div class="card-head">
-      <div>
-        <div class="card-title">🎁 穿線集點（滿 10 支送 1 支）</div>
-        <div class="card-sub" id="memberSub">目前沒有人有可用的免費次數</div>
-      </div>
+      <div><div class="card-title">🎁 穿線集點（滿 10 支送 1 支）</div><div class="card-sub" id="memberSub">目前沒有人有可用的免費次數</div></div>
       <div class="card-sub" id="memberCount"></div>
     </div>
     <div id="memberList"></div>
@@ -145,14 +130,8 @@ table.list tr:last-child td{border-bottom:none}
     <table class="list">
       <thead>
         <tr>
-          <th>工單號</th>
-          <th>下單時間</th>
-          <th>顧客</th>
-          <th>球拍 / 內容</th>
-          <th>磅數</th>
-          <th>金額</th>
-          <th>狀態</th>
-          <th>操作</th>
+          <th>工單號</th><th>下單時間</th><th>顧客</th><th>球拍 / 內容</th>
+          <th>磅數</th><th>金額</th><th>狀態</th><th>操作</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
@@ -184,6 +163,7 @@ function initMonth(){
   document.getElementById('filterMonth').value=`${y}-${m}`;
   document.getElementById('filterMonth').addEventListener('change',render);
 }
+
 function setFilter(el){
   document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
   el.classList.add('on');
@@ -224,18 +204,14 @@ function renderCharts(){
     return d.getFullYear()===y&&d.getMonth()+1===m;
   });
   const monthTotal=monthOrders.reduce((s,o)=>s+(o.subtotal||0),0);
-  const monthCount=monthOrders.length;
-  document.getElementById('monthSum').textContent=`合計 $${monthTotal.toLocaleString()}・${monthCount} 支`;
+  document.getElementById('monthSum').textContent=`合計 $${monthTotal.toLocaleString()}・${monthOrders.length} 支`;
 
   const daysInMonth=new Date(y,m,0).getDate();
   const daily=Array(daysInMonth).fill(0);
-  monthOrders.forEach(o=>{
-    const d=new Date(o.created_at).getDate();
-    daily[d-1]+=(o.subtotal||0);
-  });
+  monthOrders.forEach(o=>{daily[new Date(o.created_at).getDate()-1]+=(o.subtotal||0);});
   const maxD=Math.max(...daily,1);
   let mh='';
-  if(maxD<=1&&monthTotal===0) mh='<div class="empty-chart">本月尚無資料</div>';
+  if(monthTotal===0) mh='<div class="empty-chart">本月尚無資料</div>';
   else{
     mh='<div class="bars">';
     daily.forEach((v,i)=>{
@@ -277,8 +253,7 @@ function renderMembers(){
   });
   const arr=Object.values(map);
   document.getElementById('memberCount').textContent=`共 ${arr.length} 位客人`;
-  const anyFree=arr.some(a=>a.count>=10);
-  document.getElementById('memberSub').textContent=anyFree?'目前有人有可用的免費次數':'目前沒有人有可用的免費次數';
+  document.getElementById('memberSub').textContent=arr.some(a=>a.count>=10)?'目前有人有可用的免費次數':'目前沒有人有可用的免費次數';
 
   const box=document.getElementById('memberList');
   if(!arr.length){box.innerHTML='<div class="card-sub">尚無顧客集點資料</div>';return;}
@@ -291,10 +266,7 @@ function renderMembers(){
     return `<div class="member-row">
       <div><div class="member-name">${a.name}</div><div class="member-phone">${a.phone}</div></div>
       <div><b>${a.count}</b> 支</div>
-      <div>
-        <div class="progress"><div class="in" style="width:${progress*10}%"></div></div>
-        <div class="member-phone" style="margin-top:3px">${progress}/10</div>
-      </div>
+      <div><div class="progress"><div class="in" style="width:${progress*10}%"></div></div><div class="member-phone" style="margin-top:3px">${progress}/10</div></div>
       <div><span class="free-tag ${free>0?'ready':''}">${remain}</span></div>
       <div class="member-phone">最後下單 ${ds}</div>
     </div>`;
@@ -302,8 +274,8 @@ function renderMembers(){
 }
 
 function parseLineDetail(o){
-  const note=o.method_note||'';
   if(o.self_string) return '自備線';
+  const note=o.method_note||'';
   const cm=note.match(/線色[：:]?\s*([^/|\s]+)/);
   return `店內線${cm?`（${cm[1]}）`:''}`;
 }
@@ -398,15 +370,10 @@ function exportCSV(){
   ORDERS.forEach(o=>{
     const c=CUST_MAP[o.customer_id]||{};
     rows.push([
-      o.order_no||'',
-      o.created_at||'',
-      c.name||'',
-      c.phone||'',
+      o.order_no||'',o.created_at||'',c.name||'',c.phone||'',
       `${o.racket_brand||''} ${o.racket_model||''}`,
-      `直${o.v_tension}/橫${o.h_tension}`,
-      o.subtotal||0,
-      LABEL[o.status]||o.status,
-      parseLineDetail(o)
+      `直${o.v_tension}/橫${o.h_tension}`,o.subtotal||0,
+      LABEL[o.status]||o.status,parseLineDetail(o)
     ]);
   });
   const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
@@ -419,12 +386,10 @@ function exportCSV(){
 
 function printSlip(o,cust){
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>出貨單 ${o.order_no}</title>
-  <style>
-  body{font-family:"PingFang TC",sans-serif;padding:24px;color:#111}
+  <style>body{font-family:"PingFang TC",sans-serif;padding:24px;color:#111}
   h1{font-size:20px;margin:0 0 4px}.sub{font-size:12px;color:#555}
   table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
-  td,th{border:1px solid #ccc;padding:8px}
-  </style></head><body>
+  td,th{border:1px solid #ccc;padding:8px}</style></head><body>
   <h1>南部焦點羽球 JDBadminton 出貨單</h1>
   <div class="sub">台南市新營區新進路10號｜TEL 0972-091766</div>
   <table>
@@ -441,12 +406,14 @@ function printSlip(o,cust){
 function printLabel(o,cust){
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
   <style>@page{size:40mm 30mm;margin:0}body{margin:0;font-family:sans-serif;color:#000}
-  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;font-size:7.5pt}
-  </style></head><body><div class="lbl">
-  <div>${o.order_no}</div><div><b>${cust.name||''} ${(cust.phone||'').slice(-3)}</b></div>
-  <div>${o.racket_brand||''} ${o.racket_model||''}</div>
-  <div>直${o.v_tension}/橫${o.h_tension}磅</div>
-  </div><script>window.onload=()=>window.print();<\/script></body></html>`;
+  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;font-size:7.5pt}</style></head><body>
+  <div class="lbl">
+    <div>${o.order_no}</div>
+    <div><b>${cust.name||''} ${(cust.phone||'').slice(-3)}</b></div>
+    <div>${o.racket_brand||''} ${o.racket_model||''}</div>
+    <div>直${o.v_tension}/橫${o.h_tension}磅</div>
+  </div>
+  <script>window.onload=()=>window.print();<\/script></body></html>`;
   const w=window.open('','_blank');w.document.write(html);w.document.close();
 }
 </script>
