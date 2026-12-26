@@ -395,7 +395,6 @@ function exportCSV(){
   a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 
-/* 解析單拍的線材與顏色 */
 function parseRacketString(part){
   const s=(part||'').replace(/\s+/g,' ');
   let line='',color='';
@@ -424,7 +423,6 @@ function parseRacketString(part){
   return {line,color};
 }
 
-/* 補齊舊工單 */
 async function fixOldNotes(){
   if(!confirm('會掃描所有工單，把缺少「線材:」格式的舊資料補成新格式，確定執行？')) return;
   const {data:all,error}=await db.from('orders').select('*');
@@ -432,20 +430,14 @@ async function fixOldNotes(){
   let fixed=0,skipped=0;
   for(const o of (all||[])){
     let note=o.method_note||'';
-    if(note.includes('線材:')||note.includes('自備線:')) {skipped++;continue;}
-    // 舊資料：只有 線色:白 / 自備線：YONEX BG65 之類
-    const brand=o.racket_brand||'';
-    const model=o.racket_model||'';
+    if(note.includes('線材:')||note.includes('自備線:')){skipped++;continue;}
+    const brand=o.racket_brand||'',model=o.racket_model||'';
     const cm=note.match(/線色[:：]?\s*([^\s/|]+)/);
     const color=cm?cm[1]:'';
-    let lineName=o.string_method&&o.string_method.includes('自備')?'':(o.is_store_string?'':'');
-    // 嘗試從 note 中找品牌字樣
+    let lineName='';
     const bm=note.match(/(VICTOR|LI-NING|GOSEN|JMGPRO|100\+|集益)([^|]*)/);
     if(bm) lineName=bm[0].replace(/線色[:：].*/,'').trim();
-    if(!lineName&&!o.self_string){
-      // 用 sub 猜不到時，保留「店內線」
-      lineName='店內線';
-    }
+    if(!lineName&&!o.self_string) lineName='店內線';
     const newParts=[`拍1:${brand} ${model} 直${o.v_tension}/橫${o.h_tension} ${o.string_method||'SZ 穿線法'}`];
     if(o.self_string) newParts.push(`自備線:${lineName||'自備線'}`);
     else if(lineName) newParts.push(`線材:${lineName}${color?' 線色:'+color:''}`);
@@ -579,15 +571,20 @@ function printLabel(o,cust){
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
   <style>
   @page{size:40mm 30mm;margin:0}
-  body{margin:0;font-family:sans-serif;color:#000}
-  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;font-size:8.5pt;line-height:1.35}
-  .no{font-size:7pt;color:#333}
-  .cust{font-size:10.5pt;font-weight:900}
-  .racket{font-size:9pt;font-weight:700}
-  .line{font-size:9pt;font-weight:700}
-  .tens{font-size:10pt;font-weight:900}
-  .amt{font-size:10pt;font-weight:900;color:#1b5e42}
-  .pay{font-size:9pt;font-weight:900;margin-top:1mm;padding:1mm 2mm;border-radius:3px}
+  html,body{margin:0;padding:0;width:40mm;height:30mm;overflow:hidden}
+  body{font-family:sans-serif;color:#000}
+  .lbl{
+    width:40mm;height:30mm;padding:1.2mm 1.5mm;box-sizing:border-box;
+    display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;
+    line-height:1.18;overflow:hidden;
+  }
+  .no{font-size:6pt;color:#333;white-space:nowrap}
+  .cust{font-size:9pt;font-weight:900;white-space:nowrap}
+  .racket{font-size:8pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .line{font-size:8pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .tens{font-size:8.5pt;font-weight:900;white-space:nowrap}
+  .amt{font-size:8.5pt;font-weight:900;color:#1b5e42}
+  .pay{font-size:8pt;font-weight:900;margin-top:0.6mm;padding:0.6mm 1.6mm;border-radius:2px;white-space:nowrap}
   .pay.paid{background:#16a34a;color:#fff}
   .pay.unpaid{background:#dc2626;color:#fff}
   </style></head><body>
