@@ -493,23 +493,40 @@ function printLabel(o,cust){
   const note=o.method_note||'';
   const parts=note.split(' | ').filter(Boolean);
   const racketPart=parts.find(p=>/^拍\d+:/.test(p))||'';
-  let stringName='';
+
+  let stringName='',color='';
   if(racketPart){
-    const sm=racketPart.match(/(線材:|自備線:)\s*([^線]+)/);
-    if(sm) stringName=sm[2].replace(/線色:.*/,'').trim();
+    const sm=racketPart.match(/(線材:|自備線:)\s*([^\s]+(?:\s[^\s]+)?)(?:\s+線色:([^\s]+))?/);
+    if(sm){
+      stringName=sm[2].trim();
+      color=sm[3]||'';
+    }
   }
-  if(!stringName) stringName=parseLineDetail(o);
+  if(!stringName){
+    const sm2=(racketPart.match(/(線材:|自備線:)(.*)$/)||[])[2]||'';
+    stringName=sm2.replace(/線色:.*/,'').trim();
+    const cm=sm2.match(/線色:([^\s/|]+)/);
+    if(cm)color=cm[1];
+  }
+  if(!stringName){
+    stringName=parseLineDetail(o);
+    const cm=stringName.match(/（([^）]+)）/);
+    if(cm)color=cm[1];
+  }
+  const lineText=[stringName,color?`（${color}）`:''].filter(Boolean).join('');
   const paid=isPaid(o);
+
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
   <style>
   @page{size:40mm 30mm;margin:0}
   body{margin:0;font-family:sans-serif;color:#000}
-  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;font-size:8pt;line-height:1.35}
+  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;font-size:8.5pt;line-height:1.35}
   .no{font-size:7pt;color:#333}
-  .cust{font-size:10pt;font-weight:900}
-  .racket{font-size:8.5pt;font-weight:700}
-  .line{font-size:8pt;font-weight:700}
+  .cust{font-size:10.5pt;font-weight:900}
+  .racket{font-size:9pt;font-weight:700}
+  .line{font-size:9pt;font-weight:700}
   .tens{font-size:10pt;font-weight:900}
+  .amt{font-size:10pt;font-weight:900;color:#1b5e42}
   .pay{font-size:9pt;font-weight:900;margin-top:1mm;padding:1mm 2mm;border-radius:3px}
   .pay.paid{background:#16a34a;color:#fff}
   .pay.unpaid{background:#dc2626;color:#fff}
@@ -518,8 +535,8 @@ function printLabel(o,cust){
     <div class="no">${o.order_no}</div>
     <div class="cust">${cust.name||''} ${(cust.phone||'').slice(-3)}</div>
     <div class="racket">${o.racket_brand||''} ${o.racket_model||''}</div>
-    <div class="line">${stringName}</div>
-    <div class="tens">直${o.v_tension}/橫${o.h_tension}磅</div>
+    <div class="line">${lineText}</div>
+    <div class="tens">直${o.v_tension}/橫${o.h_tension}磅　<span class="amt">$${o.subtotal||0}</span></div>
     <div class="pay ${paid?'paid':'unpaid'}">${paid?'已收款':'未收款'}</div>
   </div>
   <script>window.onload=()=>window.print();<\/script></body></html>`;
