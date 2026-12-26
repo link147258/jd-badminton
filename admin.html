@@ -83,34 +83,36 @@ table.list tr:last-child td{border-bottom:none}
 
 <div id="app">
   <div class="header">
-  <div><h1>穿線訂單後台</h1><small>南部焦點羽球</small></div>
-  <div style="display:flex;gap:8px">
-    <button onclick="loadOrders()">重新整理</button>
-    <button onclick="logout()" style="background:#b91c1c;color:#fff">登出</button>
+    <div><h1>穿線訂單後台</h1><small>南部焦點羽球</small></div>
+    <div style="display:flex;gap:8px">
+      <button onclick="loadOrders()">重新整理</button>
+      <button onclick="logout()" style="background:#b91c1c;color:#fff">登出</button>
+    </div>
   </div>
+  <div id="content"></div>
 </div>
 
 <script>
 const db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
 const LABEL={pending:'待處理',accepted:'已接單',stringing:'穿線中',ready:'待取拍',completed:'已完成',cancelled:'已取消'};
-let ORDERS=[], ADDONS=[], POINTS={}, CUST_MAP={}, FILTER_STATUS='all';
+let ORDERS=[],ADDONS=[],POINTS={},CUST_MAP={},FILTER_STATUS='all';
 
 function togglePw(){
-  const i=document.getElementById('pw'), b=document.getElementById('eyeBtn');
+  const i=document.getElementById('pw'),b=document.getElementById('eyeBtn');
   if(i.type==='password'){i.type='text';b.textContent='隱藏';}
   else{i.type='password';b.textContent='顯示';}
 }
 function tryLogin(){
   if(document.getElementById('pw').value===ADMIN_PASS){
     localStorage.setItem('jd_admin_ok','1');showApp();
-  } else alert('密碼錯誤');
+  }else alert('密碼錯誤');
 }
 function logout(){
   if(!confirm('確定要登出後台嗎？')) return;
   localStorage.removeItem('jd_admin_ok');
   location.reload();
 }
-  function showApp(){
+function showApp(){
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
   buildLayout();
@@ -300,7 +302,7 @@ function exportCSV(){
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
   a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
-  function printSlip(o,cust){
+function printSlip(o,cust){
   const note=o.method_note||'';
   const parts=note.split(' | ').filter(Boolean);
   const rackets=parts.filter(p=>/^拍\d+:/.test(p));
@@ -390,7 +392,6 @@ function exportCSV(){
   </body></html>`;
   const w=window.open('','_blank');w.document.write(html);w.document.close();
 }
-
 function printLabel(o,cust){
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
   <style>@page{size:40mm 30mm;margin:0}body{margin:0;font-family:sans-serif;color:#000}
