@@ -29,13 +29,13 @@ label{font-size:12px;color:#94a3b8}
 .t{background:#1e293b;border-radius:12px;padding:12px;font-size:12px;line-height:1.7}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#111827f5;padding:12px 14px;display:flex;gap:12px;align-items:center;border-top:1px solid #ffffff18;z-index:30}
 .bar div{font-size:20px;font-weight:800;color:#f59e0b}
-button{flex:1;background:#f59e0b;color:#111;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:800}
+button{flex:1;background:#f59e0b;color:#111;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:800;cursor:pointer}
 button:disabled{background:#475569;color:#94a3b8}
 #modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:40}
 #modal.on{display:flex}
 .box{background:#1e293b;border-radius:16px;padding:18px;max-width:440px;width:100%;max-height:85vh;overflow:auto}
 pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;border-radius:10px;padding:12px}
-.colors{display:flex;flex-wrap:wrap;gap:8px}
+.colors{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .cbtn{padding:8px 12px;border-radius:999px;background:#273449;border:1.5px solid transparent;font-size:13px;cursor:pointer}
 .cbtn.sel{border-color:#f59e0b;background:#2a220f}
 .optline{display:flex;align-items:center;gap:8px;background:#1e293b;border-radius:12px;padding:12px;margin-bottom:8px;font-size:13px}
@@ -43,8 +43,8 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 .racket-card{background:#1e293b;border:1px solid #ffffff12;border-radius:14px;padding:14px;margin-bottom:14px}
 .racket-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .racket-head b{font-size:14px;color:#f59e0b}
-.del-btn{background:#7f1d1d;color:#fecaca;border:0;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;width:auto;flex:none}
-.add-racket{background:#273449;color:#f1f5f9;border:1px dashed #f59e0b;width:100%;padding:12px;margin-bottom:12px}
+.del-btn{background:#7f1d1d;color:#fecaca;border:0;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;width:auto;flex:none;cursor:pointer}
+.add-racket{background:#273449;color:#f1f5f9;border:1px dashed #f59e0b;width:100%;padding:12px;margin-bottom:12px;cursor:pointer;flex:none}
 </style>
 </head>
 <body>
@@ -102,27 +102,26 @@ let db=null;
 try{if(window.supabase&&window.CFG&&CFG.SUPABASE_URL.startsWith('http'))db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);}catch(e){}
 let S={pts:0,user:null};
 
-const STRINGS=[
-  {b:'VICTOR 勝利',m:'VBS-61',g:'0.61',p:380,c:['象牙白','螢光黃']},
-  {b:'VICTOR 勝利',m:'VBS-63',g:'0.63',p:350,c:['象牙白','玫瑰粉']},
-  {b:'VICTOR 勝利',m:'VBS-66N',g:'0.66',p:330,c:['象牙白','淺藍','薰衣草紫','螢光黃','冷綠','寶石藍','螢光橘','玫瑰粉','櫻花粉','宇宙金','銅綠','雅黑']},
-  {b:'VICTOR 勝利',m:'VBS-69N',g:'0.69',p:330,c:['象牙白','螢光黃','寶石藍']},
-  {b:'LI-NING 李寧',m:'No. 1',g:'0.65',p:330,c:['象牙白','螢光黃','深湖藍','鮮明橙']},
-  {b:'LI-NING 李寧',m:'N65',g:'0.65',p:330,c:['象牙白','螢光黃','深湖藍','玫瑰粉','鮮明橙']},
-  {b:'LI-NING 李寧',m:'L67',g:'0.67',p:280,c:['乳白色','冰莓紅','淺玫紫','焰紅色']},
-  {b:'GOSEN 高神',m:'RYZONIC58',g:'0.58',p:360,c:['白色']},
-  {b:'GOSEN 高神',m:'RYZONIC65',g:'0.65',p:330,c:['白色','黑色','黃色','紅色','亮桃粉','綠色','橘色','紫色']},
-  {b:'JMGPRO 擊破',m:'X58',g:'0.58',p:280,c:['白色','粉色','紫色']},
-  {b:'JMGPRO 擊破',m:'X65(麻花)',g:'0.65',p:280,c:['白色','粉色','紫色','藍色','橙色']},
-  {b:'JMGPRO 擊破',m:'P68',g:'0.68',p:230,c:['白色','粉色','紫色']},
-  {b:'JMGPRO 擊破',m:'X69',g:'0.69',p:280,c:['白色','粉色','紫色']},
-  {b:'100+ 百加',m:'ZS-T9',g:'0.68',p:275,c:['白色','黑色','紅色','粉紅色','橙色','深藍','螢光黃']},
-  {b:'100+ 百加',m:'ZS-T7',g:'0.66',p:230,c:['彩虹色','黑白色','藍淺藍色','淺藍白色','粉白色','橙黃色','黑黃色','紫白色','綠黃色']},
-  {b:'100+ 百加',m:'ZS-T6',g:'0.66',p:210,c:['天藍色','黑色','紅色','藍色','白色','黃色','紫色','螢光綠色','粉紅色','橙色','綠色','灰綠白色']},
-  {b:'100+ 百加',m:'ZS-T3',g:'0.70',p:190,c:['天藍色','黑色','紅色','藍色','白色','黃色','灰色','紫色','螢光綠色','粉紅色','橙色','綠色']},
-  {b:'集益',m:'PA-2055',g:'0.68',p:200,c:['白色','黑色','紅色','粉紅色','橙色','深藍','螢光黃']}
-];
-
+const STRINGS={
+  'VICTOR 勝利|VBS-61':{g:'0.61',p:380,c:['象牙白','螢光黃']},
+  'VICTOR 勝利|VBS-63':{g:'0.63',p:350,c:['象牙白','玫瑰粉']},
+  'VICTOR 勝利|VBS-66N':{g:'0.66',p:330,c:['象牙白','淺藍','薰衣草紫','螢光黃','冷綠','寶石藍','螢光橘','玫瑰粉','櫻花粉','宇宙金','銅綠','雅黑']},
+  'VICTOR 勝利|VBS-69N':{g:'0.69',p:330,c:['象牙白','螢光黃','寶石藍']},
+  'LI-NING 李寧|No. 1':{g:'0.65',p:330,c:['象牙白','螢光黃','深湖藍','鮮明橙']},
+  'LI-NING 李寧|N65':{g:'0.65',p:330,c:['象牙白','螢光黃','深湖藍','玫瑰粉','鮮明橙']},
+  'LI-NING 李寧|L67':{g:'0.67',p:280,c:['乳白色','冰莓紅','淺玫紫','焰紅色']},
+  'GOSEN 高神|RYZONIC58':{g:'0.58',p:360,c:['白色']},
+  'GOSEN 高神|RYZONIC65':{g:'0.65',p:330,c:['白色','黑色','黃色','紅色','亮桃粉','綠色','橘色','紫色']},
+  'JMGPRO 擊破|X58':{g:'0.58',p:280,c:['白色','粉色','紫色']},
+  'JMGPRO 擊破|X65(麻花)':{g:'0.65',p:280,c:['白色','粉色','紫色','藍色','橙色']},
+  'JMGPRO 擊破|P68':{g:'0.68',p:230,c:['白色','粉色','紫色']},
+  'JMGPRO 擊破|X69':{g:'0.69',p:280,c:['白色','粉色','紫色']},
+  '100+ 百加|ZS-T9':{g:'0.68',p:275,c:['白色','黑色','紅色','粉紅色','橙色','深藍','螢光黃']},
+  '100+ 百加|ZS-T7':{g:'0.66',p:230,c:['彩虹色','黑白色','藍淺藍色','淺藍白色','粉白色','橙黃色','黑黃色','紫白色','綠黃色']},
+  '100+ 百加|ZS-T6':{g:'0.66',p:210,c:['天藍色','黑色','紅色','藍色','白色','黃色','紫色','螢光綠色','粉紅色','橙色','綠色','灰綠白色']},
+  '100+ 百加|ZS-T3':{g:'0.70',p:190,c:['天藍色','黑色','紅色','藍色','白色','黃色','灰色','紫色','螢光綠色','粉紅色','橙色','綠色']},
+  '集益|PA-2055':{g:'0.68',p:200,c:['白色','黑色','紅色','粉紅色','橙色','深藍','螢光黃']}
+};
 const BRANDS=['YONEX','VICTOR 勝利','LI-NING 李寧','MIZUNO 美津濃','GOSEN 高神','KAWASAKI','KUMPOO 薰風','FLEET','JMGPRO 擊破','其他'];
 
 function addRacket(){
@@ -134,11 +133,11 @@ function addRacket(){
   card.innerHTML=`
     <div class="racket-head">
       <b>第 ${idx} 支球拍</b>
-      ${idx>1?'<button class="del-btn" onclick="this.closest(\\'.racket-card\\').remove();renumber();upd()">移除</button>':''}
+      ${idx>1?'<button class="del-btn" onclick="delRacket(this)">移除</button>':''}
     </div>
     <div class="g">
-      <div class="f"><label>球拍品牌（必填）</label><select class="rBrand">${BRANDS.map(b=>`<option value="${b}">${b}</option>`).join('')}</select></div>
-      <div class="f"><label>球拍型號（必填）</label><input class="rModel" placeholder="Astrox 99 Pro"></div>
+      <div class="f"><label>球拍品牌（必填）</label><select class="rBrand" onchange="upd()">${BRANDS.map(b=>`<option value="${b}">${b}</option>`).join('')}</select></div>
+      <div class="f"><label>球拍型號（必填）</label><input class="rModel" placeholder="Astrox 99 Pro" oninput="upd()"></div>
     </div>
     <div class="g">
       <div class="f"><label>直線磅數</label><input class="vT" type="number" step="0.5" value="24" oninput="upd()"></div>
@@ -149,41 +148,12 @@ function addRacket(){
         <option>SZ 穿線法（預設）</option><option>四結穿線法</option><option>兩結穿線法</option><option>YONEX 原廠穿線法</option><option>張人穿線法（GOSEN）</option><option>其他</option>
       </select>
     </div>
-    <div class="f methodNoteWrap" style="display:none"><label>穿線法備註</label><input class="note" placeholder="請輸入"></div>
+    <div class="f methodNoteWrap" style="display:none"><label>穿線法備註</label><input class="note" placeholder="請輸入" oninput="upd()"></div>
     <div class="f"><label>線材</label>
       <select class="strSel" onchange="onStringChange(this)">
         <option value="">請選擇線材</option>
-        <optgroup label="VICTOR 勝利">
-          <option value="VICTOR 勝利|VBS-61|0.61|380">VBS-61 0.61mm $380</option>
-          <option value="VICTOR 勝利|VBS-63|0.63|350">VBS-63 0.63mm $350</option>
-          <option value="VICTOR 勝利|VBS-66N|0.66|330">VBS-66N 0.66mm $330</option>
-          <option value="VICTOR 勝利|VBS-69N|0.69|330">VBS-69N 0.69mm $330</option>
-        </optgroup>
-        <optgroup label="LI-NING 李寧">
-          <option value="LI-NING 李寧|No. 1|0.65|330">No. 1 0.65mm $330</option>
-          <option value="LI-NING 李寧|N65|0.65|330">N65 0.65mm $330</option>
-          <option value="LI-NING 李寧|L67|0.67|280">L67 0.67mm $280</option>
-        </optgroup>
-        <optgroup label="GOSEN 高神">
-          <option value="GOSEN 高神|RYZONIC58|0.58|360">RYZONIC58 0.58mm $360</option>
-          <option value="GOSEN 高神|RYZONIC65|0.65|330">RYZONIC65 0.65mm $330</option>
-        </optgroup>
-        <optgroup label="JMGPRO 擊破">
-          <option value="JMGPRO 擊破|X58|0.58|280">X58 0.58mm $280</option>
-          <option value="JMGPRO 擊破|X65(麻花)|0.65|280">X65(麻花) 0.65mm $280</option>
-          <option value="JMGPRO 擊破|P68|0.68|230">P68 0.68mm $230</option>
-          <option value="JMGPRO 擊破|X69|0.69|280">X69 0.69mm $280</option>
-        </optgroup>
-        <optgroup label="100+ 百加">
-          <option value="100+ 百加|ZS-T9|0.68|275">ZS-T9 0.68mm $275</option>
-          <option value="100+ 百加|ZS-T7|0.66|230">ZS-T7 0.66mm $230</option>
-          <option value="100+ 百加|ZS-T6|0.66|210">ZS-T6 0.66mm $210</option>
-          <option value="100+ 百加|ZS-T3|0.70|190">ZS-T3 0.70mm $190</option>
-        </optgroup>
-        <optgroup label="集益">
-          <option value="集益|PA-2055|0.68|200">PA-2055 0.68mm $200</option>
-        </optgroup>
         <option value="SELF">自備線（只收穿線費 $200，不計集點）</option>
+        ${Object.entries(STRINGS).map(([k,v])=>`<option value="${k}|${v.p}">${k.replace('|',' ')} ${v.g}mm $${v.p}</option>`).join('')}
       </select>
     </div>
     <div class="strFields" style="display:none"></div>
@@ -193,16 +163,24 @@ function addRacket(){
   upd();
 }
 
+function delRacket(btn){
+  btn.closest('.racket-card').remove();
+  renumber();
+  upd();
+}
+
 function renumber(){
   document.querySelectorAll('#rackets .racket-card').forEach((c,i)=>{
-    const b=c.querySelector('.racket-head b');
-    if(b) b.textContent=`第 ${i+1} 支球拍`;
+    c.querySelector('.racket-head b').textContent=`第 ${i+1} 支球拍`;
+    const del=c.querySelector('.del-btn');
+    if(i===0&&del)del.remove();
   });
 }
 
 function onStringChange(sel){
   const card=sel.closest('.racket-card');
   const box=card.querySelector('.strFields');
+  card.dataset.color='';
   if(sel.value==='SELF'){
     box.style.display='block';
     box.innerHTML=`<div class="g">
@@ -210,12 +188,11 @@ function onStringChange(sel){
       <div class="f"><label>自備線型號（必填）</label><input class="selfM" placeholder="BG65" oninput="upd()"></div>
     </div>`;
   }else if(sel.value){
-    const parts=sel.value.split('|');
-    const found=STRINGS.find(s=>s.b===parts[0]&&s.m===parts[1]);
-    const colors=found?found.c:[];
+    const key=sel.value.split('|').slice(0,2).join('|');
+    const info=STRINGS[key];
     box.style.display='block';
     box.innerHTML=`<label style="display:block;margin-top:8px">線材顏色（必選）</label>
-      <div class="colors">${colors.map(c=>`<div class="cbtn" onclick="pickColor(this,'${c}')">${c}</div>`).join('')}
+      <div class="colors">${info.c.map(c=>`<div class="cbtn" onclick="pickColor(this,'${c}')">${c}</div>`).join('')}
       <div class="cbtn" onclick="pickCustomColor(this)">其他（自行填寫）</div></div>
       <input class="customColor" placeholder="請輸入自訂顏色" style="display:none" oninput="upd()">`;
   }else{
@@ -259,8 +236,11 @@ function getRacketData(card){
     selfBrand=card.querySelector('.selfB')?.value.trim()||'';
     selfModel=card.querySelector('.selfM')?.value.trim()||'';
   }else if(strVal){
-    const [b,m,g,p]=strVal.split('|');
-    string={b,m,g,p:+p};
+    const parts=strVal.split('|');
+    const key=parts.slice(0,2).join('|');
+    const info=STRINGS[key];
+    const [b,m]=key.split('|');
+    string={b,m,g:info.g,p:info.p};
     color=card.dataset.color==='__custom__'?card.querySelector('.customColor').value.trim():(card.dataset.color||'');
   }
   return {brand,model,v,h,method,note,string,self,selfBrand,selfModel,color};
@@ -281,7 +261,6 @@ function total(){
   addons().forEach(a=>t+=a.p);
   const redeem=document.getElementById('redeem');
   if(redeem&&redeem.checked){
-    // 折抵第一支店內線
     const firstStore=allRackets().find(r=>r.string&&!r.self);
     if(firstStore)t-=firstStore.string.p;
   }
@@ -299,8 +278,8 @@ function upd(){
   redeem.disabled=!canRedeem;
 
   document.getElementById('total').textContent='$'+total();
-  const over=rs.some(r=>r.v>28||r.h>28);
-  document.getElementById('warn').classList.toggle('on',over);
+  document.getElementById('warn').classList.toggle('on',rs.some(r=>r.v>28||r.h>28));
+
   document.querySelectorAll('.racket-card').forEach(card=>{
     const m=card.querySelector('.method').value;
     card.querySelector('.methodNoteWrap').style.display=m==='其他'?'block':'none';
@@ -373,7 +352,6 @@ async function submitOrder(){
     const{data}=await db.from('customers').insert({name,phone,line_id:line}).select().maybeSingle();cid=data?.id;
   }
 
-  // 主表紀錄第一支球拍（相容原資料表）
   const first=rs[0];
   const mainBrand=rs.length>1?`${first.brand} 等${rs.length}支`:first.brand;
   const mainModel=rs.length>1?rs.map((r,i)=>`第${i+1}拍:${r.brand} ${r.model}`).join(' / '):first.model;
@@ -431,4 +409,27 @@ async function submitOrder(){
 
   if(S.user?.userId){
     try{
-      await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lineUserId:S.user.userId,text
+      await fetch('/api/notify',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          lineUserId:S.user.userId,
+          text:`【南部焦點羽球】已收到您的預約\n\n${lines.join('\n')}\n\n店家確認接單後會再通知您。`
+        })
+      });
+    }catch(e){console.warn('LINE 通知失敗',e);}
+  }
+
+  btn.textContent='送出預約';btn.disabled=false;
+}
+
+function copyOut(){
+  navigator.clipboard.writeText(document.getElementById('out').textContent).then(()=>alert('已複製'));
+}
+
+addRacket();
+upd();
+initLIFF();
+</script>
+</body>
+</html>
