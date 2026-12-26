@@ -95,7 +95,11 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 <div class="bar"><div id="total">$0</div><button id="submit" disabled onclick="submitOrder()">送出預約</button></div>
 
 <div id="modal"><div class="box"><h3>預約成功</h3><pre id="out"></pre>
-<div style="display:flex;gap:10px;margin-top:12px"><button style="background:#22c55e;color:#052e16" onclick="copyOut()">複製摘要</button><button style="background:#334155;color:#fff" onclick="document.getElementById('modal').classList.remove('on')">關閉</button></div></div></div>
+<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+  <button style="background:#06c755;color:#fff;flex:1" onclick="sendToLine()">用 LINE 傳給店家</button>
+  <button style="background:#22c55e;color:#052e16;flex:1" onclick="copyOut()">複製摘要</button>
+  <button style="background:#334155;color:#fff;flex:1" onclick="document.getElementById('modal').classList.remove('on')">關閉</button>
+</div></div></div>
 
 <script>
 let db=null;
@@ -406,21 +410,14 @@ async function submitOrder(){
 
   document.getElementById('out').textContent=lines.join('\n');
   document.getElementById('modal').classList.add('on');
-
-  if(S.user?.userId){
-    try{
-      await fetch('/api/notify',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
-          lineUserId:S.user.userId,
-          text:`【南部焦點羽球】已收到您的預約\n\n${lines.join('\n')}\n\n店家確認接單後會再通知您。`
-        })
-      });
-    }catch(e){console.warn('LINE 通知失敗',e);}
-  }
-
   btn.textContent='送出預約';btn.disabled=false;
+}
+
+function sendToLine(){
+  const text=document.getElementById('out').textContent;
+  const oa='@716ukrjb';
+  const url=`https://line.me/R/oaMessage/${encodeURIComponent(oa)}/?${encodeURIComponent(text)}`;
+  window.open(url,'_blank');
 }
 
 function copyOut(){
