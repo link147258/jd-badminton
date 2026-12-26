@@ -23,6 +23,18 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto S
 .header h1{font-size:18px;margin:0}
 .header small{opacity:.85;font-size:11px;display:block;margin-top:2px}
 .header button{background:#fff;color:var(--green);border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}
+
+/* 五張統計卡 */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:10px}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.stat-card.dark{background:var(--green);color:#fff;border-color:var(--green)}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.stat-card.dark .stat-label{color:#d7eee2}
+.stat-value{font-size:22px;font-weight:900;line-height:1.1}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:6px}
+.stat-card.dark .stat-sub{color:#d7eee2}
+
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
@@ -88,7 +100,35 @@ table.list tr:last-child td{border-bottom:none}
     <button onclick="loadOrders()">重新整理</button>
   </div>
 
-  <div class="card-sub" style="margin-bottom:10px">統計不含已取消訂單</div>
+  <!-- 五張統計卡 -->
+  <div class="stats-grid">
+    <div class="stat-card dark">
+      <div class="stat-label">今日</div>
+      <div class="stat-value" id="sTodayAmt">$0</div>
+      <div class="stat-sub" id="sTodaySub">0 筆・0 支</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">本週</div>
+      <div class="stat-value" id="sWeekAmt">$0</div>
+      <div class="stat-sub" id="sWeekSub">0 筆・0 支</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">本月</div>
+      <div class="stat-value" id="sMonthAmt">$0</div>
+      <div class="stat-sub" id="sMonthSub">0 筆・0 支</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">本年</div>
+      <div class="stat-value" id="sYearAmt">$0</div>
+      <div class="stat-sub" id="sYearSub">0 筆・0 支</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">待處理</div>
+      <div class="stat-value" id="sPending">0</div>
+      <div class="stat-sub" id="sPendingSub">0 支球拍</div>
+    </div>
+  </div>
+  <div class="card-sub" style="margin-bottom:14px">統計不含已取消訂單</div>
 
   <div class="grid2">
     <div class="card">
@@ -186,10 +226,49 @@ async function loadOrders(){
   render();
 }
 
+function racketCount(o){
+  if(o.method_note){
+    const m=o.method_note.match(/拍\d+:/g);
+    if(m&&m.length>0) return m.length;
+  }
+  return 1;
+}
+
 function render(){
+  renderStats();
   renderCharts();
   renderMembers();
   renderTable();
+}
+
+function renderStats(){
+  const valid=ORDERS.filter(o=>o.status!=='cancelled');
+  const now=new Date();
+  const startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const day=now.getDay()===0?6:now.getDay()-1; // 週一起算
+  const startWeek=new Date(now.getFullYear(),now.getMonth(),now.getDate()-day);
+  const startMonth=new Date(now.getFullYear(),now.getMonth(),1);
+  const startYear=new Date(now.getFullYear(),0,1);
+
+  const sum=(arr)=>arr.reduce((s,o)=>s+(o.subtotal||0),0);
+  const cnt=(arr)=>arr.reduce((s,o)=>s+racketCount(o),0);
+
+  const today=valid.filter(o=>new Date(o.created_at)>=startToday);
+  const week=valid.filter(o=>new Date(o.created_at)>=startWeek);
+  const month=valid.filter(o=>new Date(o.created_at)>=startMonth);
+  const year=valid.filter(o=>new Date(o.created_at)>=startYear);
+  const pending=ORDERS.filter(o=>o.status==='pending');
+
+  document.getElementById('sTodayAmt').textContent='$'+sum(today).toLocaleString();
+  document.getElementById('sTodaySub').textContent=`${today.length} 筆・${cnt(today)} 支`;
+  document.getElementById('sWeekAmt').textContent='$'+sum(week).toLocaleString();
+  document.getElementById('sWeekSub').textContent=`${week.length} 筆・${cnt(week)} 支`;
+  document.getElementById('sMonthAmt').textContent='$'+sum(month).toLocaleString();
+  document.getElementById('sMonthSub').textContent=`${month.length} 筆・${cnt(month)} 支`;
+  document.getElementById('sYearAmt').textContent='$'+sum(year).toLocaleString();
+  document.getElementById('sYearSub').textContent=`${year.length} 筆・${cnt(year)} 支`;
+  document.getElementById('sPending').textContent=pending.length;
+  document.getElementById('sPendingSub').textContent=`${cnt(pending)} 支球拍`;
 }
 
 function renderCharts(){
@@ -204,7 +283,7 @@ function renderCharts(){
     return d.getFullYear()===y&&d.getMonth()+1===m;
   });
   const monthTotal=monthOrders.reduce((s,o)=>s+(o.subtotal||0),0);
-  document.getElementById('monthSum').textContent=`合計 $${monthTotal.toLocaleString()}・${monthOrders.length} 支`;
+  document.getElementById('monthSum').textContent=`合計 $${monthTotal.toLocaleString()}・${monthOrders.reduce((s,o)=>s+racketCount(o),0)} 支`;
 
   const daysInMonth=new Date(y,m,0).getDate();
   const daily=Array(daysInMonth).fill(0);
@@ -224,7 +303,7 @@ function renderCharts(){
 
   const yearOrders=valid.filter(o=>new Date(o.created_at).getFullYear()===y);
   const yearTotal=yearOrders.reduce((s,o)=>s+(o.subtotal||0),0);
-  document.getElementById('yearSum').textContent=`合計 $${yearTotal.toLocaleString()}・${yearOrders.length} 支`;
+  document.getElementById('yearSum').textContent=`合計 $${yearTotal.toLocaleString()}・${yearOrders.reduce((s,o)=>s+racketCount(o),0)} 支`;
   const monthly=Array(12).fill(0);
   yearOrders.forEach(o=>{monthly[new Date(o.created_at).getMonth()]+=(o.subtotal||0);});
   const maxM=Math.max(...monthly,1);
@@ -248,7 +327,7 @@ function renderMembers(){
     const c=CUST_MAP[o.customer_id]||{};
     const phone=c.phone||'—';
     if(!map[phone]) map[phone]={name:c.name||'—',phone,count:0,last:o.created_at};
-    if(o.is_store_string && !o.redeem_point) map[phone].count++;
+    if(o.is_store_string && !o.redeem_point) map[phone].count+=racketCount(o);
     if(new Date(o.created_at)>new Date(map[phone].last)) map[phone].last=o.created_at;
   });
   const arr=Object.values(map);
@@ -355,7 +434,7 @@ async function completeOrder(o){
   const cur=POINTS[phone]||0;
   let delta=0,type='';
   if(o.redeem_point){delta=-10;type='redeem';}
-  else if(o.is_store_string){delta=1;type='earn';}
+  else if(o.is_store_string){delta=racketCount(o);type='earn';}
   if(delta!==0){
     const bal=Math.max(cur+delta,0);
     await db.from('point_ledger').insert({
