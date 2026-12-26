@@ -393,7 +393,7 @@ function exportCSV(){
   a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 
-/* 完整解析 線材 與 線色（不靠空白切詞） */
+/* 解析單一拍的線材與顏色 */
 function parseRacketString(part){
   const s=(part||'').replace(/\s+/g,' ');
   let line='',color='';
@@ -414,6 +414,10 @@ function parseRacketString(part){
   if(!color){
     const cm2=s.match(/線色[:：]\s*([^\s|]+)/);
     if(cm2) color=cm2[1].trim();
+  }
+  if(!line){
+    const m2=s.match(/(VICTOR|LI-NING|GOSEN|JMGPRO|100\+|集益)[^|]*/);
+    if(m2) line=m2[0].replace(/線色[:：].*/,'').trim();
   }
   return {line,color};
 }
@@ -516,8 +520,23 @@ function printLabel(o,cust){
   const parts=note.split(' | ').filter(Boolean);
   const racketPart=parts.find(p=>/^拍\d+:/.test(p))||'';
   const parsed=parseRacketString(racketPart);
-  const stringName=parsed.line||'';
-  const color=parsed.color||'';
+  let stringName=parsed.line||'';
+  let color=parsed.color||'';
+  if(!stringName){
+    const fallback=s=>{
+      const b=['VICTOR','LI-NING','GOSEN','JMGPRO','100+','集益'];
+      for(const x of b){
+        const i=s.indexOf(x);
+        if(i>=0)return s.slice(i).replace(/線色[:：].*/,'').trim();
+      }
+      return '';
+    };
+    stringName=fallback(note);
+    if(!color){
+      const cm=note.match(/線色[:：]\s*([^\s|]+)/);
+      if(cm) color=cm[1];
+    }
+  }
   const lineText=[stringName,color?`（${color}）`:''].filter(Boolean).join('');
   const paid=isPaid(o);
 
