@@ -27,7 +27,7 @@ body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
 @media(max-width:760px){.grid2{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .card-title{font-size:13px;font-weight:800;margin-bottom:2px}.card-sub{font-size:11px;color:var(--muted)}
-.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:10px;flex-wrap:wrap}
 .bars{display:flex;align-items:flex-end;gap:4px;height:110px;border-bottom:1px solid var(--line);padding:0 4px}
 .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:6px}
 .bar .fill{width:100%;max-width:16px;background:var(--green2);border-radius:4px 4px 0 0;min-height:2px}
@@ -135,6 +135,26 @@ function buildLayout(){
     <div class="card"><div class="card-head"><div><div class="card-title">今年每月金額</div><div class="card-sub" id="yearSum">合計 $0・0 支</div></div><div class="card-sub" id="yearLabel"></div></div><div id="yearChart"></div></div>
   </div>
   <div class="card" style="margin-bottom:14px">
+    <div class="card-head">
+      <div><div class="card-title">📊 營收日報／月報</div><div class="card-sub" id="reportSum">請選擇區間</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input type="date" id="repStart" style="border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12px">
+        <span>~</span>
+        <input type="date" id="repEnd" style="border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12px">
+        <select id="repMode" style="border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12px">
+          <option value="day">日報</option><option value="month">月報</option>
+        </select>
+        <button onclick="printReport()" style="background:var(--green);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer">列印報表</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="list" style="min-width:600px">
+        <thead><tr><th>日期</th><th>筆數</th><th>支數</th><th>金額</th></tr></thead>
+        <tbody id="reportBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
     <div class="card-head"><div><div class="card-title">🎁 穿線集點（滿 10 支送 1 支）</div><div class="card-sub" id="memberSub">目前沒有人有可用的免費次數</div></div><div class="card-sub" id="memberCount"></div></div>
     <div id="memberList"></div>
     <div class="card-sub" style="margin-top:10px">累計支數不計「已取消」訂單、不計折抵的那一支、也不計自備線</div>
@@ -155,6 +175,12 @@ function buildLayout(){
   const now=new Date();
   document.getElementById('filterMonth').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   document.getElementById('filterMonth').addEventListener('change',render);
+  const y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('repStart').value=`${y}-${m}-01`;
+  document.getElementById('repEnd').value=`${y}-${m}-${String(now.getDate()).padStart(2,'0')}`;
+  document.getElementById('repStart').addEventListener('change',renderReport);
+  document.getElementById('repEnd').addEventListener('change',renderReport);
+  document.getElementById('repMode').addEventListener('change',renderReport);
 }
 function setFilter(el){
   document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
@@ -171,7 +197,7 @@ async function loadOrders(){
   render();
 }
 function racketCount(o){if(o.method_note){const m=o.method_note.match(/拍\d+:/g);if(m&&m.length)return m.length;}return 1;}
-function render(){renderStats();renderCharts();renderMembers();renderTable();}
+function render(){renderStats();renderCharts();renderReport();renderMembers();renderTable();}
 
 function renderStats(){
   const valid=ORDERS.filter(o=>o.status!=='cancelled');
@@ -212,6 +238,51 @@ function renderCharts(){
   yo.forEach(o=>{monthly[new Date(o.created_at).getMonth()]+=(o.subtotal||0);});
   const maxM=Math.max(...monthly,1);
   yearChart.innerHTML=yt===0?'<div class="empty-chart">今年尚無資料</div>':'<div class="bars">'+monthly.map((v,i)=>`<div class="bar"><div class="fill blue" style="height:${v>0?Math.max(6,Math.round(v/maxM*90)):2}px" title="$${v}"></div><div class="lbl">${i+1}月</div></div>`).join('')+'</div>';
+}
+function getReportRows(){
+  const s=document.getElementById('repStart').value,e=document.getElementById('repEnd').value;
+  const mode=document.getElementById('repMode').value;
+  if(!s||!e) return [];
+  const start=new Date(s+'T00:00:00'),end=new Date(e+'T23:59:59');
+  const valid=ORDERS.filter(o=>o.status!=='cancelled');
+  const inRange=valid.filter(o=>{const d=new Date(o.created_at);return d>=start&&d<=end;});
+  const map={};
+  inRange.forEach(o=>{
+    const d=new Date(o.created_at);
+    const key=mode==='day'
+      ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+      : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    if(!map[key]) map[key]={key,orders:0,rackets:0,amount:0};
+    map[key].orders++;map[key].rackets+=racketCount(o);map[key].amount+=(o.subtotal||0);
+  });
+  return Object.values(map).sort((a,b)=>a.key.localeCompare(b.key));
+}
+function renderReport(){
+  const rows=getReportRows(),body=document.getElementById('reportBody'),sum=document.getElementById('reportSum');
+  if(!rows.length){body.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:18px">此區間沒有訂單</td></tr>';sum.textContent='合計 $0・0 筆';return;}
+  let tAmt=0,tOrd=0,tR=0;
+  body.innerHTML=rows.map(r=>{
+    tAmt+=r.amount;tOrd+=r.orders;tR+=r.rackets;
+    return `<tr><td>${r.key}</td><td>${r.orders}</td><td>${r.rackets}</td><td class="price">$${r.amount.toLocaleString()}</td></tr>`;
+  }).join('');
+  sum.textContent=`合計 $${tAmt.toLocaleString()}・${tOrd} 筆・${tR} 支`;
+}
+function printReport(){
+  const rows=getReportRows();
+  const s=document.getElementById('repStart').value,e=document.getElementById('repEnd').value;
+  const mode=document.getElementById('repMode').value==='day'?'日報':'月報';
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>營收${mode}</title>
+  <style>body{font-family:"PingFang TC",sans-serif;padding:24px;color:#111}
+  h1{font-size:20px;margin:0 0 4px}.sub{font-size:12px;color:#555;margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#eef3f6}</style></head><body>
+  <h1>南部焦點羽球 JDBadminton 營收${mode}</h1>
+  <div class="sub">區間：${s} ～ ${e}</div>
+  <table><thead><tr><th>日期</th><th>筆數</th><th>支數</th><th>金額</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${r.key}</td><td>${r.orders}</td><td>${r.rackets}</td><td>$${r.amount.toLocaleString()}</td></tr>`).join('')}</tbody></table>
+  <div class="sub" style="margin-top:12px">列印時間：${new Date().toLocaleString()}</div>
+  <script>window.onload=()=>window.print();<\/script></body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();
 }
 function renderMembers(){
   const valid=ORDERS.filter(o=>o.status!=='cancelled');
@@ -302,6 +373,7 @@ function exportCSV(){
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
   a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
+
 function printSlip(o,cust){
   const note=o.method_note||'';
   const parts=note.split(' | ').filter(Boolean);
@@ -392,6 +464,7 @@ function printSlip(o,cust){
   </body></html>`;
   const w=window.open('','_blank');w.document.write(html);w.document.close();
 }
+
 function printLabel(o,cust){
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
   <style>@page{size:40mm 30mm;margin:0}body{margin:0;font-family:sans-serif;color:#000}
