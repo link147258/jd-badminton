@@ -3,148 +3,180 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>南部焦點羽球 JDBadminton 後台</title>
+<title>穿線訂單後台｜南部焦點羽球</title>
 <script>
-window.CFG={SUPABASE_URL:'https://pjztarywnndfzifvpbty.supabase.co',SUPABASE_ANON_KEY:'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE'};
+window.CFG={
+  SUPABASE_URL:'https://pjztarywnndfzifvpbty.supabase.co',
+  SUPABASE_ANON_KEY:'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE'
+};
 window.ADMIN_PASS='ZAQ!23edcxsw';
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root{
-    --bg:#0b1220;--panel:#111c2e;--panel2:#16243a;--line:#22324d;
-    --text:#eef4ff;--muted:#8ea3c0;--accent:#f6b73c;--good:#3ddc97;--info:#4cc9f0;--purple:#a78bfa;--danger:#ff6b6b;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding:16px}
-  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
-  header h1{font-size:18px;margin:0}
-  header small{color:var(--muted);font-size:11px}
-  .top-actions button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer}
-  .top-actions button:hover{border-color:var(--accent);color:var(--accent)}
-
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-  .tab{padding:9px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
-  .tab.on{border-color:var(--accent);color:var(--accent);background:rgba(246,183,60,.08)}
-
-  .table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.22)}
-  table.list{width:100%;border-collapse:collapse;min-width:1180px;font-size:13px}
-  table.list thead th{
-    position:sticky;top:0;z-index:2;background:#172640;color:#a9bdd8;font-size:11px;letter-spacing:.4px;
-    text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
-  }
-  table.list tbody td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
-  table.list tbody tr:last-child td{border-bottom:none}
-  table.list tbody tr:hover{background:rgba(255,255,255,.025)}
-  .mono{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted)}
-  .datecell{font-size:11px;color:var(--muted);line-height:1.4;white-space:nowrap}
-  .cust{font-weight:800}
-  .sub{font-size:11px;color:var(--muted);margin-top:2px}
-  .tension{font-weight:800;color:var(--accent);white-space:nowrap}
-  .tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;margin:1px 4px 1px 0;background:var(--panel2);border:1px solid var(--line)}
-  .tag.warn{background:rgba(255,107,107,.15);color:#ffb3b3;border-color:rgba(255,107,107,.35)}
-  .tag.good{background:rgba(61,220,151,.12);color:#9ff3ce;border-color:rgba(61,220,151,.3)}
-  .badge{display:inline-block;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap}
-  .badge.pending{background:rgba(246,183,60,.15);color:var(--accent)}
-  .badge.accepted{background:rgba(76,201,240,.15);color:var(--info)}
-  .badge.stringing{background:rgba(167,139,250,.15);color:var(--purple)}
-  .badge.ready{background:rgba(61,220,151,.15);color:var(--good)}
-  .badge.completed{background:rgba(148,163,184,.15);color:#94a3b8}
-  .price{font-weight:900;color:var(--accent);white-space:nowrap}
-
-  .actions{display:flex;gap:6px;flex-wrap:wrap}
-  .actions button{border:0;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
-  .b1{background:var(--info);color:#03212c}
-  .b2{background:var(--purple);color:#1e1040}
-  .b3{background:var(--good);color:#03301f}
-  .b4{background:#e2e8f0;color:#0f172a}
-  .b5{background:#7f1d1d;color:#fecaca}
-  .bp{background:var(--accent);color:#1b1300}
-  .bl{background:#2dd4bf;color:#042f2e}
-
-  .empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
-  .login{max-width:340px;margin:90px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
-  .login h1{font-size:18px;margin:0 0 4px}
-  .login small{color:var(--muted)}
-  .login input{width:100%;box-sizing:border-box;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px;margin:14px 0;font-size:14px}
-  .login button{width:100%;background:var(--accent);color:#111;border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer}
-  #app{display:none}
-  h2{font-size:13px;color:var(--accent);margin:22px 0 10px;letter-spacing:.6px}
-  .points-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:12px;line-height:1.9}
+:root{
+  --bg:#f4f7f5;--card:#fff;--line:#dce5df;--text:#1f2a24;--muted:#6b7c72;
+  --green:#1b5e42;--green2:#2e7d5b;--blue:#2563eb;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding:0 16px 60px}
+.header{background:var(--green);color:#fff;padding:16px 20px;margin:0 -16px 16px;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:18px;margin:0}
+.header small{opacity:.85;font-size:11px;display:block;margin-top:2px}
+.header button{background:#fff;color:var(--green);border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.card-title{font-size:13px;font-weight:800;margin-bottom:2px}
+.card-sub{font-size:11px;color:var(--muted)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:110px;border-bottom:1px solid var(--line);padding:0 4px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:6px}
+.bar .fill{width:100%;max-width:16px;background:var(--green2);border-radius:4px 4px 0 0;min-height:2px}
+.bar .fill.blue{background:var(--blue)}
+.bar .lbl{font-size:9px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.empty-chart{height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
+.member-row{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1fr 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.member-row:last-child{border-bottom:none}
+.member-name{font-weight:800}
+.member-phone{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#e5ebe7;border-radius:999px;overflow:hidden}
+.progress .in{height:100%;background:var(--green2);border-radius:999px}
+.free-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#eef2f0;color:var(--muted);font-size:11px;font-weight:700}
+.free-tag.ready{background:#dcfce7;color:#166534}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.filters input[type=month]{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--text)}
+.chip{padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-export{background:var(--green);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-left:auto}
+.table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
+table.list{width:100%;border-collapse:collapse;min-width:1100px;font-size:12.5px}
+table.list th{background:#f0f5f2;color:#4a5f53;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px}
+table.list td{padding:10px 12px;border-bottom:1px solid #eef2ef;vertical-align:top}
+table.list tr:last-child td{border-bottom:none}
+.mono{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--muted)}
+.sub{font-size:11px;color:var(--muted);margin-top:2px}
+.price{font-weight:900;color:var(--green)}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.badge.pending{background:#fef3c7;color:#92400e}
+.badge.accepted{background:#dbeafe;color:#1e40af}
+.badge.stringing{background:#ede9fe;color:#5b21b6}
+.badge.ready{background:#dcfce7;color:#166534}
+.badge.completed{background:#e5e7eb;color:#374151}
+.badge.cancelled{background:#fee2e2;color:#991b1b}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.actions button{border:0;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.b1{background:#3b82f6;color:#fff}.b2{background:#8b5cf6;color:#fff}.b3{background:#22c55e;color:#fff}.b4{background:#e5e7eb;color:#111}.b5{background:#b91c1c;color:#fff}.bp{background:#f59e0b;color:#111}.bl{background:#14b8a6;color:#fff}
+.login{max-width:340px;margin:90px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.login h1{font-size:18px;margin:0 0 4px}
+.login input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px;margin:14px 0;font-size:14px}
+.login button{width:100%;background:var(--green);color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer}
+#app{display:none}
 </style>
 </head>
 <body>
 
 <div class="login" id="login">
-  <h1>後台登入</h1>
-  <small>南部焦點羽球 JDBadminton</small>
+  <h1>穿線訂單後台</h1>
+  <small style="color:#6b7c72">南部焦點羽球</small>
   <input id="pw" type="password" placeholder="請輸入後台密碼">
   <button onclick="tryLogin()">進入</button>
 </div>
 
 <div id="app">
-  <header>
-    <div><h1>3D Badminton 後台</h1><small>接單・穿線進度・集點核銷</small></div>
-    <div class="top-actions"><button onclick="loadOrders()">重新整理</button></div>
-  </header>
+  <div class="header">
+    <div><h1>穿線訂單後台</h1><small>南部焦點羽球</small></div>
+    <button onclick="loadOrders()">重新整理</button>
+  </div>
 
-  <div class="tabs" id="tabs"></div>
+  <div class="card-sub" style="margin-bottom:10px">統計不含已取消訂單</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">本月每日金額</div><div class="card-sub" id="monthSum">合計 $0・0 支</div></div>
+        <div class="card-sub" id="monthLabel"></div>
+      </div>
+      <div id="monthChart"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">今年每月金額</div><div class="card-sub" id="yearSum">合計 $0・0 支</div></div>
+        <div class="card-sub" id="yearLabel"></div>
+      </div>
+      <div id="yearChart"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-head">
+      <div><div class="card-title">🎁 穿線集點（滿 10 支送 1 支）</div><div class="card-sub" id="memberSub">目前沒有人有可用的免費次數</div></div>
+      <div class="card-sub" id="memberCount"></div>
+    </div>
+    <div id="memberList"></div>
+    <div class="card-sub" style="margin-top:10px">累計支數不計「已取消」訂單、不計折抵的那一支、也不計自備線</div>
+  </div>
+
+  <div class="filters">
+    <input type="month" id="filterMonth">
+    <div class="chip on" data-status="all" onclick="setFilter(this)">全部</div>
+    <div class="chip" data-status="pending" onclick="setFilter(this)">待處理</div>
+    <div class="chip" data-status="stringing" onclick="setFilter(this)">穿線中</div>
+    <div class="chip" data-status="completed" onclick="setFilter(this)">已完成</div>
+    <div class="chip" data-status="cancelled" onclick="setFilter(this)">已取消</div>
+    <button class="btn-export" onclick="exportCSV()">匯出 CSV</button>
+  </div>
 
   <div class="table-wrap">
     <table class="list">
       <thead>
         <tr>
-          <th>工單號</th>
-          <th>下單時間</th>
-          <th>顧客</th>
-          <th>球拍</th>
-          <th>磅數</th>
-          <th>穿線法</th>
-          <th>線材 / 顏色</th>
-          <th>加購 / 備註</th>
-          <th>金額</th>
-          <th>狀態</th>
-          <th>操作</th>
+          <th>工單號</th><th>下單時間</th><th>顧客</th><th>球拍 / 內容</th>
+          <th>磅數</th><th>金額</th><th>狀態</th><th>操作</th>
         </tr>
       </thead>
       <tbody id="tbody"></tbody>
     </table>
-    <div class="empty" id="empty" style="display:none">目前沒有工單</div>
   </div>
-
-  <h2>顧客集點餘額</h2>
-  <div class="points-box" id="ptsBox">載入中...</div>
 </div>
 
 <script>
 const db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
-const LABEL={pending:'待確認',accepted:'已接單',stringing:'穿線中',ready:'待取拍',completed:'已完成',cancelled:'已取消'};
-let ORDERS=[], ADDONS=[], POINTS={}, TAB='pending', CUST_MAP={};
+const LABEL={pending:'待處理',accepted:'已接單',stringing:'穿線中',ready:'待取拍',completed:'已完成',cancelled:'已取消'};
+let ORDERS=[], ADDONS=[], POINTS={}, CUST_MAP={}, FILTER_STATUS='all';
 
 function tryLogin(){
-  const v=document.getElementById('pw').value;
-  if(v===ADMIN_PASS){localStorage.setItem('jd_admin_ok','1');showApp();}
-  else alert('密碼錯誤');
+  if(document.getElementById('pw').value===ADMIN_PASS){
+    localStorage.setItem('jd_admin_ok','1');showApp();
+  } else alert('密碼錯誤');
 }
 function showApp(){
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
+  initMonth();
   loadOrders();
 }
 if(localStorage.getItem('jd_admin_ok')==='1') showApp();
 
-function fmtDT(s){
-  if(!s) return '—';
-  const d=new Date(s);
-  const p=n=>String(n).padStart(2,'0');
-  return `${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())}<br>${p(d.getHours())}:${p(d.getMinutes())}`;
+function initMonth(){
+  const now=new Date();
+  const y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('filterMonth').value=`${y}-${m}`;
+  document.getElementById('filterMonth').addEventListener('change',render);
+}
+
+function setFilter(el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  FILTER_STATUS=el.dataset.status;
+  render();
 }
 
 async function loadOrders(){
-  const {data,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
-  if(error){document.getElementById('tbody').innerHTML=`<tr><td colspan="11">讀取失敗：${error.message}</td></tr>`;return;}
-  ORDERS=data||[];
-  const {data:ad}=await db.from('addons').select('*');
-  ADDONS=ad||[];
+  const {data:orders,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
+  if(error){alert('讀取失敗：'+error.message);return;}
+  ORDERS=orders||[];
+  const {data:addons}=await db.from('addons').select('*');
+  ADDONS=addons||[];
   const {data:oa}=await db.from('order_addons').select('*');
   window.ORDER_ADDONS=oa||[];
   const {data:cs}=await db.from('customers').select('*');
@@ -154,103 +186,156 @@ async function loadOrders(){
   render();
 }
 
-function renderTabs(){
-  const tabs=document.getElementById('tabs');tabs.innerHTML='';
-  ['pending','accepted','stringing','ready','completed'].forEach(s=>{
-    const count=ORDERS.filter(o=>o.status===s).length;
-    const el=document.createElement('div');
-    el.className='tab'+(TAB===s?' on':'');
-    el.textContent=`${LABEL[s]} (${count})`;
-    el.onclick=()=>{TAB=s;render();};
-    tabs.appendChild(el);
+function render(){
+  renderCharts();
+  renderMembers();
+  renderTable();
+}
+
+function renderCharts(){
+  const monthVal=document.getElementById('filterMonth').value;
+  const [y,m]=monthVal.split('-').map(Number);
+  document.getElementById('monthLabel').textContent=`${y}-${String(m).padStart(2,'0')}`;
+  document.getElementById('yearLabel').textContent=`${y} 年`;
+
+  const valid=ORDERS.filter(o=>o.status!=='cancelled');
+  const monthOrders=valid.filter(o=>{
+    const d=new Date(o.created_at);
+    return d.getFullYear()===y&&d.getMonth()+1===m;
+  });
+  const monthTotal=monthOrders.reduce((s,o)=>s+(o.subtotal||0),0);
+  document.getElementById('monthSum').textContent=`合計 $${monthTotal.toLocaleString()}・${monthOrders.length} 支`;
+
+  const daysInMonth=new Date(y,m,0).getDate();
+  const daily=Array(daysInMonth).fill(0);
+  monthOrders.forEach(o=>{daily[new Date(o.created_at).getDate()-1]+=(o.subtotal||0);});
+  const maxD=Math.max(...daily,1);
+  let mh='';
+  if(monthTotal===0) mh='<div class="empty-chart">本月尚無資料</div>';
+  else{
+    mh='<div class="bars">';
+    daily.forEach((v,i)=>{
+      const h=v>0?Math.max(6,Math.round(v/maxD*90)):2;
+      mh+=`<div class="bar"><div class="fill" style="height:${h}px" title="$${v}"></div><div class="lbl">${i+1}</div></div>`;
+    });
+    mh+='</div>';
+  }
+  document.getElementById('monthChart').innerHTML=mh;
+
+  const yearOrders=valid.filter(o=>new Date(o.created_at).getFullYear()===y);
+  const yearTotal=yearOrders.reduce((s,o)=>s+(o.subtotal||0),0);
+  document.getElementById('yearSum').textContent=`合計 $${yearTotal.toLocaleString()}・${yearOrders.length} 支`;
+  const monthly=Array(12).fill(0);
+  yearOrders.forEach(o=>{monthly[new Date(o.created_at).getMonth()]+=(o.subtotal||0);});
+  const maxM=Math.max(...monthly,1);
+  let yh='';
+  if(yearTotal===0) yh='<div class="empty-chart">今年尚無資料</div>';
+  else{
+    yh='<div class="bars">';
+    monthly.forEach((v,i)=>{
+      const h=v>0?Math.max(6,Math.round(v/maxM*90)):2;
+      yh+=`<div class="bar"><div class="fill blue" style="height:${h}px" title="$${v}"></div><div class="lbl">${i+1}月</div></div>`;
+    });
+    yh+='</div>';
+  }
+  document.getElementById('yearChart').innerHTML=yh;
+}
+
+function renderMembers(){
+  const valid=ORDERS.filter(o=>o.status!=='cancelled');
+  const map={};
+  valid.forEach(o=>{
+    const c=CUST_MAP[o.customer_id]||{};
+    const phone=c.phone||'—';
+    if(!map[phone]) map[phone]={name:c.name||'—',phone,count:0,last:o.created_at};
+    if(o.is_store_string && !o.redeem_point) map[phone].count++;
+    if(new Date(o.created_at)>new Date(map[phone].last)) map[phone].last=o.created_at;
+  });
+  const arr=Object.values(map);
+  document.getElementById('memberCount').textContent=`共 ${arr.length} 位客人`;
+  document.getElementById('memberSub').textContent=arr.some(a=>a.count>=10)?'目前有人有可用的免費次數':'目前沒有人有可用的免費次數';
+
+  const box=document.getElementById('memberList');
+  if(!arr.length){box.innerHTML='<div class="card-sub">尚無顧客集點資料</div>';return;}
+  box.innerHTML=arr.map(a=>{
+    const progress=Math.min(a.count,10);
+    const free=Math.floor(a.count/10);
+    const remain=free>0?`可用 ${free} 次`:`再 ${10-(a.count%10)} 支`;
+    const d=new Date(a.last);
+    const ds=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+    return `<div class="member-row">
+      <div><div class="member-name">${a.name}</div><div class="member-phone">${a.phone}</div></div>
+      <div><b>${a.count}</b> 支</div>
+      <div><div class="progress"><div class="in" style="width:${progress*10}%"></div></div><div class="member-phone" style="margin-top:3px">${progress}/10</div></div>
+      <div><span class="free-tag ${free>0?'ready':''}">${remain}</span></div>
+      <div class="member-phone">最後下單 ${ds}</div>
+    </div>`;
+  }).join('');
+}
+
+function parseLineDetail(o){
+  if(o.self_string) return '自備線';
+  const note=o.method_note||'';
+  const cm=note.match(/線色[：:]?\s*([^/|\s]+)/);
+  return `店內線${cm?`（${cm[1]}）`:''}`;
+}
+
+function renderTable(){
+  const monthVal=document.getElementById('filterMonth').value;
+  const arr=ORDERS.filter(o=>{
+    if(FILTER_STATUS!=='all'&&o.status!==FILTER_STATUS) return false;
+    if(monthVal&&o.created_at){
+      const d=new Date(o.created_at);
+      const ym=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+      if(ym!==monthVal) return false;
+    }
+    return true;
+  });
+  const tbody=document.getElementById('tbody');
+  if(!arr.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:#6b7c72;padding:24px">目前沒有符合條件的工單</td></tr>';return;}
+  tbody.innerHTML='';
+  arr.forEach(o=>{
+    const cust=CUST_MAP[o.customer_id]||{};
+    const d=new Date(o.created_at);
+    const ds=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mono">${o.order_no||''}</td>
+      <td>${ds}</td>
+      <td><b>${cust.name||'—'}</b><div class="sub">${cust.phone||''}</div></td>
+      <td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td>
+      <td>直 ${o.v_tension} / 橫 ${o.h_tension}</td>
+      <td class="price">$${o.subtotal||0}</td>
+      <td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td>
+      <td><div class="actions"></div></td>
+    `;
+    const btns=tr.querySelector('.actions');
+    if(o.status==='pending'){
+      addBtn(btns,'接單','b1',()=>setStatus(o,'accepted'));
+      addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
+    }else if(o.status==='accepted'){
+      addBtn(btns,'開始穿線','b2',()=>setStatus(o,'stringing'));
+      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
+      addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
+    }else if(o.status==='stringing'){
+      addBtn(btns,'穿線完成','b3',()=>setStatus(o,'ready'));
+      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
+    }else if(o.status==='ready'){
+      addBtn(btns,'取拍完成','b4',()=>completeOrder(o));
+      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
+    }else if(o.status==='completed'){
+      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
+    }
+    tbody.appendChild(tr);
   });
 }
 
-function parseOrderDetail(o){
-  const note=o.method_note||'';
-  let stringName='', color='', selfDetail='';
-  if(o.self_string){
-    const m=note.match(/自備線[：:]?\s*([^/（(]+)/);
-    selfDetail=m?m[1].trim():note.replace(/^.*自備線[：:]?\s*/,'');
-    stringName='自備線 '+(selfDetail||'');
-  }else{
-    const cm=note.match(/線色[：:]?\s*([^/]+)/);
-    color=cm?cm[1].trim():'';
-    const sm=note.match(/線材[：:]?\s*([^/（(]+)/);
-    if(sm) stringName=sm[1].trim();
-  }
-  return {note,stringName,color,selfDetail};
-}
-
-function lineDetail(o){
-  const d=parseOrderDetail(o);
-  if(o.self_string) return `自備線 ${d.selfDetail||''}`.trim();
-  const cm=d.note.match(/線色[：:]?\s*([^/]+)/);
-  return `店內線${cm?`（顏色：${cm[1].trim()}）`:''}`;
-}
-
-function render(){
-  renderTabs();
-  const tbody=document.getElementById('tbody');
-  const empty=document.getElementById('empty');
-  const arr=ORDERS.filter(o=>o.status===TAB);
-  if(!arr.length){tbody.innerHTML='';empty.style.display='block';}
-  else{
-    empty.style.display='none';
-    tbody.innerHTML='';
-    arr.forEach(o=>{
-      const cust=CUST_MAP[o.customer_id]||{};
-      const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
-        .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return a?a.name:`#${x.addon_id}`;});
-      const tags=[];
-      if(addons.length) tags.push(addons.map(a=>`<span class="tag">${a}</span>`).join(''));
-      if(o.redeem_point) tags.push('<span class="tag warn">10送1折抵</span>');
-      if(o.over_28_confirmed) tags.push('<span class="tag warn">⚠️ 超過28磅</span>');
-      if(o.is_store_string) tags.push('<span class="tag good">店內線計點</span>');
-
-      const tr=document.createElement('tr');
-      tr.innerHTML=`
-        <td class="mono">${o.order_no||''}</td>
-        <td class="datecell">${fmtDT(o.created_at)}</td>
-        <td><div class="cust">${cust.name||'（未填）'}</div><div class="sub">${cust.phone||''}</div></td>
-        <td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td>
-        <td class="tension">直 ${o.v_tension} / 橫 ${o.h_tension}</td>
-        <td>${o.string_method||''}</td>
-        <td>${lineDetail(o)}</td>
-        <td>${tags.join('')||'<span class="sub">無</span>'}${o.method_note?`<div class="sub">${o.method_note}</div>`:''}</td>
-        <td class="price">$${o.subtotal||0}</td>
-        <td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td>
-        <td><div class="actions"></div></td>
-      `;
-      const btns=tr.querySelector('.actions');
-      if(o.status==='pending'){
-        addBtn(btns,'接單','b1',()=>setStatus(o,'accepted'));
-        addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
-      }else if(o.status==='accepted'){
-        addBtn(btns,'開始穿線','b2',()=>setStatus(o,'stringing'));
-        addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
-        addBtn(btns,'標籤 40×30','bl',()=>printLabel(o,cust));
-        addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
-      }else if(o.status==='stringing'){
-        addBtn(btns,'穿線完成','b3',()=>setStatus(o,'ready'));
-        addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
-        addBtn(btns,'標籤 40×30','bl',()=>printLabel(o,cust));
-      }else if(o.status==='ready'){
-        addBtn(btns,'顧客取拍完成','b4',()=>completeOrder(o));
-        addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
-        addBtn(btns,'標籤 40×30','bl',()=>printLabel(o,cust));
-      }
-      tbody.appendChild(tr);
-    });
-  }
-
-  const box=document.getElementById('ptsBox');
-  const keys=Object.keys(POINTS);
-  box.innerHTML=keys.length?keys.map(ph=>`${ph}：<b style="color:var(--accent)">${POINTS[ph]}</b> 點`).join('<br>'):'尚無集點紀錄';
-}
-
-function addBtn(parent,label,cls,fn){
-  const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;parent.appendChild(b);
+function addBtn(p,label,cls,fn){
+  const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;p.appendChild(b);
 }
 
 async function setStatus(o,status){
@@ -273,183 +358,63 @@ async function completeOrder(o){
   else if(o.is_store_string){delta=1;type='earn';}
   if(delta!==0){
     const bal=Math.max(cur+delta,0);
-    const {error:e2}=await db.from('point_ledger').insert({
+    await db.from('point_ledger').insert({
       customer_id:o.customer_id,order_id:o.id,type,delta,balance_after:bal,confirmed_by:'admin'
     });
-    if(e2) alert('集點寫入失敗：'+e2.message);
   }
   await loadOrders();
 }
 
-/* ========== 美觀版出貨單 ========== */
-function printSlip(o,cust){
-  const d=parseOrderDetail(o);
-  const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
-    .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return a?a.name:`#${x.addon_id}`;});
-
-  let stringLine=d.stringName||'';
-  if(!stringLine){
-    if(o.self_string) stringLine='自備線 '+(d.selfDetail||'');
-    else stringLine='店內線';
-  }
-  let colorLine=d.color||'—';
-  if(o.self_string) colorLine='—';
-
-  let tensionText=`${o.h_tension} 磅`;
-  if(o.v_tension!==o.h_tension) tensionText=`直${o.v_tension} / 橫${o.h_tension} 磅`;
-
-  const pointsShow=POINTS[cust.phone]||0;
-  const progress=Math.min(pointsShow,10);
-  const created=o.created_at?new Date(o.created_at).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  const statusText=LABEL[o.status]||o.status||'';
-  const noteText=[d.note,addons.length?'加購：'+addons.join('、'):''].filter(Boolean).join(' / ')||'—';
-
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>出貨單 ${o.order_no}</title>
-  <style>
-  @page{size:A4;margin:14mm}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;color:#1a1a1a;background:#fff}
-  .wrap{max-width:800px;margin:0 auto;padding:4px}
-  .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1f3d31;padding-bottom:12px}
-  .brand{font-size:22px;font-weight:900;letter-spacing:.6px;color:#1f3d31}
-  .brand-sub{font-size:11px;color:#555;margin-top:6px;line-height:1.8}
-  .doc{text-align:right}
-  .doc h2{margin:0;font-size:24px;letter-spacing:4px;color:#1f3d31}
-  .doc .no{font-size:13px;font-weight:800;margin-top:6px}
-  .doc .sub{font-size:11px;color:#666;margin-top:4px}
-  .pill{display:inline-block;background:#e9f2ed;color:#1f3d31;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;margin-left:6px}
-
-  .meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-  .box{border:1px solid #d9e2e8;border-radius:12px;padding:12px 14px;background:#fbfdfc}
-  .row{display:flex;gap:10px;font-size:13px;padding:4px 0}
-  .row .k{width:66px;color:#6b7a85;flex:none}
-  .row .v{font-weight:700}
-
-  table.detail{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:6px;border:1px solid #cfd8e0;border-radius:10px;overflow:hidden}
-  table.detail th,table.detail td{padding:11px 10px;text-align:center;border-bottom:1px solid #e2e8ee}
-  table.detail th{background:#eff5f2;color:#1f3d31;font-weight:800;font-size:12px}
-  table.detail tr:last-child td{border-bottom:none}
-  table.detail td.left{text-align:left}
-  table.detail td.right{text-align:right}
-
-  .total{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;margin:16px 4px 8px}
-  .total .label{font-size:13px;color:#555}
-  .total .amount{font-size:26px;font-weight:900;color:#1f3d31}
-
-  .divider{border:0;border-top:1px dashed #aab6c0;margin:16px 0}
-
-  .terms{font-size:11px;color:#444;line-height:1.9}
-  .terms b{color:#8b1e1e}
-
-  .sign{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:32px;font-size:12px}
-  .sign .col{border-bottom:1px solid #333;padding-bottom:30px;position:relative}
-  .sign .col span{position:absolute;bottom:-20px;left:0;color:#444;font-size:12px}
-  .foot{text-align:center;font-size:10.5px;color:#777;margin-top:30px}
-  </style></head><body>
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <div class="brand">南部焦點羽球 穿線服務</div>
-        <div class="brand-sub">台南市新營區新進路 10 號<br>TEL 0972-091766</div>
-      </div>
-      <div class="doc">
-        <h2>出貨單</h2>
-        <div class="no">${o.order_no||''}</div>
-        <div class="sub">下單 ${created} <span class="pill">${statusText}</span></div>
-      </div>
-    </div>
-
-    <div class="meta">
-      <div class="box">
-        <div class="row"><div class="k">取件人</div><div class="v">${cust.name||''}</div></div>
-        <div class="row"><div class="k">電話</div><div class="v">${cust.phone||''}</div></div>
-        <div class="row"><div class="k">取件時間</div><div class="v">${o.completed_at?new Date(o.completed_at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}</div></div>
-      </div>
-      <div class="box">
-        <div class="row"><div class="k">支數</div><div class="v">1 支</div></div>
-        <div class="row"><div class="k">集點</div><div class="v">累計 ${pointsShow} 支（進度 ${progress}/10）</div></div>
-        <div class="row"><div class="k">備註</div><div class="v">${noteText}</div></div>
-      </div>
-    </div>
-
-    <table class="detail">
-      <thead>
-        <tr>
-          <th style="width:60px">支次</th>
-          <th>球拍型號</th>
-          <th>線種</th>
-          <th style="width:76px">顏色</th>
-          <th style="width:100px">磅數</th>
-          <th style="width:96px">金額</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>1</td>
-          <td class="left">${o.racket_brand||''} ${o.racket_model||''}</td>
-          <td class="left">${stringLine}</td>
-          <td>${colorLine}</td>
-          <td>${tensionText}</td>
-          <td class="right">$${o.subtotal||0}</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="total">
-      <div class="label">合計</div>
-      <div class="amount">$${o.subtotal||0}</div>
-    </div>
-
-    <hr class="divider">
-
-    <div class="terms">
-      · 球拍超出標定磅數、質量差、明顯損傷、拍釘損壞，或在正常穿線中損壞的球拍，<b>球拍和球線損壞風險顧客自負，費用照常收取</b>。<br>
-      · 默認 SZ 穿線法。<br>
-      · <b>安全下機視為完成穿線服務</b>，取拍請檢查、離店後拍、線概不負責。<br>
-      · 門市：台南市新營區新進路 10 號｜TEL 0972-091766
-      ${o.over_28_confirmed?'<br>· <b>本單已確認超過 28 磅，風險由顧客自負。</b>':''}
-    </div>
-
-    <div class="sign">
-      <div class="col"><span>客人簽收：</span></div>
-      <div class="col"><span>取件日期：</span></div>
-      <div class="col"><span>店章：</span></div>
-    </div>
-
-    <div class="foot">南部焦點羽球 穿線服務 · 本單為取件憑證，請妥善保存</div>
-  </div>
-  <script>window.onload=()=>{window.print();}<\/script>
-  </body></html>`;
-  const w=window.open('','_blank');
-  w.document.write(html);w.document.close();
+function exportCSV(){
+  const rows=[['工單號','下單時間','顧客','電話','球拍','磅數','金額','狀態','線材']];
+  ORDERS.forEach(o=>{
+    const c=CUST_MAP[o.customer_id]||{};
+    rows.push([
+      o.order_no||'',o.created_at||'',c.name||'',c.phone||'',
+      `${o.racket_brand||''} ${o.racket_model||''}`,
+      `直${o.v_tension}/橫${o.h_tension}`,o.subtotal||0,
+      LABEL[o.status]||o.status,parseLineDetail(o)
+    ]);
+  });
+  const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
 }
 
-/* ========== 40×30mm 標籤 ========== */
-function printLabel(o,cust){
-  const d=parseOrderDetail(o);
-  const colorLine=o.self_string?'—':(d.color||'—');
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤 ${o.order_no}</title>
-  <style>
-  @page{size:40mm 30mm;margin:0}
-  body{margin:0;font-family:-apple-system,"PingFang TC",sans-serif;color:#000}
-  .lbl{width:40mm;height:30mm;box-sizing:border-box;padding:1.6mm 2mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-  .no{font-size:6pt;color:#333;line-height:1}
-  .cust{font-size:8.5pt;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .main{font-size:7.5pt;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sub{font-size:6.5pt;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tens{font-size:8pt;font-weight:800}
-  </style></head><body>
-  <div class="lbl">
-    <div class="no">${o.order_no}</div>
-    <div class="cust">${cust.name||''} ${(cust.phone||'').slice(-3)}</div>
-    <div class="main">${o.racket_brand||''} ${o.racket_model||''}</div>
-    <div class="tens">直${o.v_tension} / 橫${o.h_tension}磅</div>
-    <div class="sub">${lineDetail(o).slice(0,28)} ${colorLine}</div>
-  </div>
-  <script>window.onload=()=>{window.print();}<\/script>
+function printSlip(o,cust){
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>出貨單 ${o.order_no}</title>
+  <style>body{font-family:"PingFang TC",sans-serif;padding:24px;color:#111}
+  h1{font-size:20px;margin:0 0 4px}.sub{font-size:12px;color:#555}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  td,th{border:1px solid #ccc;padding:8px}</style></head><body>
+  <h1>南部焦點羽球 JDBadminton 出貨單</h1>
+  <div class="sub">台南市新營區新進路10號｜TEL 0972-091766</div>
+  <table>
+    <tr><th>工單號</th><td>${o.order_no}</td></tr>
+    <tr><th>顧客</th><td>${cust.name||''} ${cust.phone||''}</td></tr>
+    <tr><th>球拍/內容</th><td>${o.racket_brand||''} ${o.racket_model||''}<br>${o.method_note||''}</td></tr>
+    <tr><th>金額</th><td>$${o.subtotal||0}（未稅／到店付款）</td></tr>
+  </table>
+  <script>window.onload=()=>window.print();<\/script>
   </body></html>`;
-  const w=window.open('','_blank');
-  w.document.write(html);w.document.close();
+  const w=window.open('','_blank');w.document.write(html);w.document.close();
+}
+
+function printLabel(o,cust){
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
+  <style>@page{size:40mm 30mm;margin:0}body{margin:0;font-family:sans-serif;color:#000}
+  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;font-size:7.5pt}</style></head><body>
+  <div class="lbl">
+    <div>${o.order_no}</div>
+    <div><b>${cust.name||''} ${(cust.phone||'').slice(-3)}</b></div>
+    <div>${o.racket_brand||''} ${o.racket_model||''}</div>
+    <div>直${o.v_tension}/橫${o.h_tension}磅</div>
+  </div>
+  <script>window.onload=()=>window.print();<\/script></body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();
 }
 </script>
 </body>
