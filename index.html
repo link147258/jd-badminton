@@ -368,6 +368,7 @@ async function submitOrder(){
     else{part+=` 線材:${r.string.b} ${r.string.m} 線色:${r.color}`;}
     noteParts.push(part);
   });
+  if(chosen.length) noteParts.push('加購:'+chosen.map(a=>`${a.n} +$${a.p}`).join('、'));
   if(hasCover) noteParts.push('收拍套:有');
   if(otherNote) noteParts.push('其他備註:'+otherNote);
 
