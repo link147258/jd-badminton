@@ -45,7 +45,7 @@ body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
 .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
 .btn-export{background:var(--green);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-left:auto}
 .table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
-table.list{width:100%;border-collapse:collapse;min-width:1100px;font-size:12.5px}
+table.list{width:100%;border-collapse:collapse;min-width:1200px;font-size:12.5px}
 table.list th{background:#f0f5f2;color:#4a5f53;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px}
 table.list td{padding:10px 12px;border-bottom:1px solid #eef2ef;vertical-align:top}
 table.list tr:last-child td{border-bottom:none}
@@ -55,6 +55,9 @@ table.list tr:last-child td{border-bottom:none}
 .badge.pending{background:#fef3c7;color:#92400e}.badge.accepted{background:#dbeafe;color:#1e40af}
 .badge.stringing{background:#ede9fe;color:#5b21b6}.badge.ready{background:#dcfce7;color:#166534}
 .badge.completed{background:#e5e7eb;color:#374151}.badge.cancelled{background:#fee2e2;color:#991b1b}
+.paybadge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;border:0;cursor:pointer}
+.paybadge.paid{background:#dcfce7;color:#166534}
+.paybadge.unpaid{background:#fee2e2;color:#991b1b}
 .actions{display:flex;gap:5px;flex-wrap:wrap}
 .actions button{border:0;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .b1{background:#3b82f6;color:#fff}.b2{background:#8b5cf6;color:#fff}.b3{background:#22c55e;color:#fff}
@@ -169,7 +172,7 @@ function buildLayout(){
     <button class="btn-export" onclick="exportCSV()">匯出 CSV</button>
   </div>
   <div class="table-wrap"><table class="list">
-    <thead><tr><th>工單號</th><th>下單時間</th><th>顧客</th><th>球拍 / 內容</th><th>磅數</th><th>金額</th><th>狀態</th><th>操作</th></tr></thead>
+    <thead><tr><th>工單號</th><th>下單時間</th><th>顧客</th><th>球拍 / 內容</th><th>磅數</th><th>金額</th><th>收款</th><th>狀態</th><th>操作</th></tr></thead>
     <tbody id="tbody"></tbody>
   </table></div>`;
   const now=new Date();
@@ -197,6 +200,7 @@ async function loadOrders(){
   render();
 }
 function racketCount(o){if(o.method_note){const m=o.method_note.match(/拍\d+:/g);if(m&&m.length)return m.length;}return 1;}
+function isPaid(o){return (o.method_note||'').includes('收款:已收');}
 function render(){renderStats();renderCharts();renderReport();renderMembers();renderTable();}
 
 function renderStats(){
@@ -317,13 +321,14 @@ function renderTable(){
     return true;
   });
   const tb=document.getElementById('tbody');
-  if(!arr.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#6b7c72;padding:24px">目前沒有符合條件的工單</td></tr>';return;}
+  if(!arr.length){tb.innerHTML='<tr><td colspan="9" style="text-align:center;color:#6b7c72;padding:24px">目前沒有符合條件的工單</td></tr>';return;}
   tb.innerHTML='';
   arr.forEach(o=>{
     const cust=CUST_MAP[o.customer_id]||{},d=new Date(o.created_at);
     const ds=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    const paid=isPaid(o);
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td class="mono">${o.order_no||''}</td><td>${ds}</td><td><b>${cust.name||'—'}</b><div class="sub">${cust.phone||''}</div></td><td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td><td>直 ${o.v_tension} / 橫 ${o.h_tension}</td><td class="price">$${o.subtotal||0}</td><td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td><td><div class="actions"></div></td>`;
+    tr.innerHTML=`<td class="mono">${o.order_no||''}</td><td>${ds}</td><td><b>${cust.name||'—'}</b><div class="sub">${cust.phone||''}</div></td><td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td><td>直 ${o.v_tension} / 橫 ${o.h_tension}</td><td class="price">$${o.subtotal||0}</td><td><button class="paybadge ${paid?'paid':'unpaid'}" onclick="togglePaid('${o.id}')">${paid?'已收':'未收'}</button></td><td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td><td><div class="actions"></div></td>`;
     const b=tr.querySelector('.actions');
     if(o.status==='pending'){addBtn(b,'接單','b1',()=>setStatus(o,'accepted'));addBtn(b,'取消','b5',()=>setStatus(o,'cancelled'));}
     else if(o.status==='accepted'){addBtn(b,'開始穿線','b2',()=>setStatus(o,'stringing'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));addBtn(b,'取消','b5',()=>setStatus(o,'cancelled'));}
@@ -335,6 +340,19 @@ function renderTable(){
   });
 }
 function addBtn(p,l,c,fn){const b=document.createElement('button');b.className=c;b.textContent=l;b.onclick=fn;p.appendChild(b);}
+
+async function togglePaid(id){
+  const o=ORDERS.find(x=>x.id===id);
+  if(!o)return;
+  const paid=isPaid(o);
+  const newNote=paid
+    ? (o.method_note||'').replace(/\s*\|\s*收款:已收/,'').replace(/收款:已收\s*\|\s*/,'')
+    : ((o.method_note||'')+(o.method_note?' | ':'')+'收款:已收');
+  const {error}=await db.from('orders').update({method_note:newNote||null}).eq('id',id);
+  if(error){alert('更新收款狀態失敗：'+error.message);return;}
+  await loadOrders();
+}
+
 async function restoreOrder(o){
   if(!confirm('確認恢復為待處理？'))return;
   const {error}=await db.from('orders').update({status:'pending'}).eq('id',o.id);
@@ -363,10 +381,10 @@ async function completeOrder(o){
   await loadOrders();
 }
 function exportCSV(){
-  const rows=[['工單號','下單時間','顧客','電話','球拍','磅數','金額','狀態','線材']];
+  const rows=[['工單號','下單時間','顧客','電話','球拍','磅數','金額','收款','狀態','線材']];
   ORDERS.forEach(o=>{
     const c=CUST_MAP[o.customer_id]||{};
-    rows.push([o.order_no||'',o.created_at||'',c.name||'',c.phone||'',`${o.racket_brand||''} ${o.racket_model||''}`,`直${o.v_tension}/橫${o.h_tension}`,o.subtotal||0,LABEL[o.status]||o.status,parseLineDetail(o)]);
+    rows.push([o.order_no||'',o.created_at||'',c.name||'',c.phone||'',`${o.racket_brand||''} ${o.racket_model||''}`,`直${o.v_tension}/橫${o.h_tension}`,o.subtotal||0,isPaid(o)?'已收':'未收',LABEL[o.status]||o.status,parseLineDetail(o)]);
   });
   const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');
@@ -378,7 +396,8 @@ function printSlip(o,cust){
   const note=o.method_note||'';
   const parts=note.split(' | ').filter(Boolean);
   const rackets=parts.filter(p=>/^拍\d+:/.test(p));
-  const other=parts.filter(p=>!/^拍\d+:/.test(p)).join(' / ');
+  const other=parts.filter(p=>!/^拍\d+:/.test(p)&&!/^收款:/.test(p)).join(' / ');
+  const paid=isPaid(o);
   const phone=cust.phone||'';
   const pts=POINTS[phone]||0;
   const progress=Math.min(pts,10);
@@ -414,6 +433,7 @@ function printSlip(o,cust){
   .doc{text-align:right}.doc h2{margin:0;font-size:22px;letter-spacing:3px;color:#1b5e42}
   .doc .no{font-size:12px;font-weight:800;margin-top:4px}.doc .meta{font-size:11px;color:#666;margin-top:4px}
   .pill{display:inline-block;background:#e9f2ed;color:#1b5e42;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px}
+  .pill.paid{background:#dcfce7;color:#166534}.pill.unpaid{background:#fee2e2;color:#991b1b}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
   .box{border:1px solid #d6dee5;border-radius:10px;padding:10px 12px}
   .row{display:flex;gap:8px;font-size:12.5px;padding:3px 0}.k{width:66px;color:#666}.v{font-weight:600}
@@ -431,7 +451,7 @@ function printSlip(o,cust){
   <div class="wrap">
     <div class="top">
       <div><div class="brand">南部焦點羽球 穿線服務</div><div class="sub">台南市新營區新進路10號<br>TEL 0972-091766</div></div>
-      <div class="doc"><h2>穿線服務工單</h2><div class="no">${o.order_no||''}</div><div class="meta">下單 ${created} <span class="pill">${statusText}</span></div></div>
+      <div class="doc"><h2>穿線服務工單</h2><div class="no">${o.order_no||''}</div><div class="meta">下單 ${created} <span class="pill">${statusText}</span> <span class="pill ${paid?'paid':'unpaid'}">${paid?'已收':'未收'}</span></div></div>
     </div>
     <div class="grid">
       <div class="box">
@@ -466,14 +486,17 @@ function printSlip(o,cust){
 }
 
 function printLabel(o,cust){
+  const paid=isPaid(o);
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
   <style>@page{size:40mm 30mm;margin:0}body{margin:0;font-family:sans-serif;color:#000}
-  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;font-size:7.5pt}</style></head><body>
+  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;font-size:7.5pt}
+  .pay{font-weight:800}</style></head><body>
   <div class="lbl">
     <div>${o.order_no}</div>
     <div><b>${cust.name||''} ${(cust.phone||'').slice(-3)}</b></div>
     <div>${o.racket_brand||''} ${o.racket_model||''}</div>
     <div>直${o.v_tension}/橫${o.h_tension}磅</div>
+    <div class="pay">${paid?'已收':'未收'}</div>
   </div>
   <script>window.onload=()=>window.print();<\/script></body></html>`;
   const w=window.open('','_blank');w.document.write(html);w.document.close();
