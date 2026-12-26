@@ -105,7 +105,12 @@ function tryLogin(){
     localStorage.setItem('jd_admin_ok','1');showApp();
   } else alert('密碼錯誤');
 }
-function showApp(){
+function logout(){
+  if(!confirm('確定要登出後台嗎？')) return;
+  localStorage.removeItem('jd_admin_ok');
+  location.reload();
+}
+  function showApp(){
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
   buildLayout();
