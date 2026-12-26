@@ -395,6 +395,28 @@ function exportCSV(){
   a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 
+/* 解析單一拍次中的 線材 與 線色 */
+function parseRacketString(part){
+  const s=part||'';
+  let line='',color='';
+  const mSelf=s.match(/自備線:([^|]+)/);
+  if(mSelf){return {line:mSelf[1].trim(),color:''};}
+  const mLine=s.match(/線材:(.*?)(?:\s+線色:([^\s|]+))?(?:\s|$)/);
+  if(mLine){
+    line=mLine[1].trim();
+    color=(mLine[2]||'').trim();
+  }
+  if(!line){
+    const mAny=s.match(/線材:(.*)$/);
+    if(mAny) line=mAny[1].replace(/線色:.*/,'').trim();
+  }
+  if(!color){
+    const mColor=s.match(/線色:([^\s|]+)/);
+    if(mColor) color=mColor[1].trim();
+  }
+  return {line,color};
+}
+
 function printSlip(o,cust){
   const note=o.method_note||'';
   const parts=note.split(' | ').filter(Boolean);
@@ -416,10 +438,8 @@ function printSlip(o,cust){
       const m=c.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
       if(!m)return `<tr><td>${i+1}</td><td class="l">${c}</td><td class="l">—</td><td>—</td><td>—</td><td class="r">${i===0?'$'+(o.subtotal||0):''}</td></tr>`;
       const rest=m[4];
-      const sm=rest.match(/^(.*?)\s+(線材:|自備線:)(.*)$/);
-      let line=sm?sm[2]+sm[3]:'—',color='—';
-      if(sm){const cm=line.match(/線色:([^\s/|]+)/);if(cm){color=cm[1];line=line.replace(/\s*線色:[^\s/|]+/,'');}line=line.replace(/線材:/,'').trim();}
-      return `<tr><td>${i+1}</td><td class="l">${m[1]}</td><td class="l">${line}</td><td>${color}</td><td>直${m[2]}/橫${m[3]}</td><td class="r">${i===0?'$'+(o.subtotal||0):''}</td></tr>`;
+      const parsed=parseRacketString(rest);
+      return `<tr><td>${i+1}</td><td class="l">${m[1]}</td><td class="l">${parsed.line||'—'}</td><td>${parsed.color||'—'}</td><td>直${m[2]}/橫${m[3]}</td><td class="r">${i===0?'$'+(o.subtotal||0):''}</td></tr>`;
     }).join('');
   }else{
     rows=`<tr><td>1</td><td class="l">${o.racket_brand||''} ${o.racket_model||''}</td><td class="l">${parseLineDetail(o)}</td><td>—</td><td>直${o.v_tension}/橫${o.h_tension}</td><td class="r">$${o.subtotal||0}</td></tr>`;
@@ -493,18 +513,9 @@ function printLabel(o,cust){
   const note=o.method_note||'';
   const parts=note.split(' | ').filter(Boolean);
   const racketPart=parts.find(p=>/^拍\d+:/.test(p))||'';
-
-  let stringName='',color='';
-  const sm=racketPart.match(/線材:(.*?)(?:\s+線色:([^\s/|]+))?(?:\s|$)/);
-  if(sm){
-    stringName=sm[1].trim();
-    color=sm[2]||'';
-  }
-  if(!stringName){
-    const sm2=racketPart.match(/自備線:(.*?)(?:\s|$)/);
-    if(sm2) stringName='自備線 '+sm2[1].trim();
-  }
-  if(!stringName) stringName=o.racket_brand||'';
+  const parsed=parseRacketString(racketPart);
+  const stringName=parsed.line||parseLineDetail(o);
+  const color=parsed.color||'';
   const lineText=[stringName,color?`（${color}）`:''].filter(Boolean).join('');
   const paid=isPaid(o);
 
