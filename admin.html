@@ -435,8 +435,9 @@ function printSlip(o,cust){
   .sub{font-size:11px;color:#555;margin-top:6px;line-height:1.7}
   .doc{text-align:right}.doc h2{margin:0;font-size:22px;letter-spacing:3px;color:#1b5e42}
   .doc .no{font-size:12px;font-weight:800;margin-top:4px}.doc .meta{font-size:11px;color:#666;margin-top:4px}
-  .pill{display:inline-block;background:#e9f2ed;color:#1b5e42;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px}
-  .pill.paid{background:#16a34a;color:#fff}.pill.unpaid{background:#dc2626;color:#fff}
+  .pill{display:inline-block;background:#e9f2ed;color:#1b5e42;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;margin-left:6px}
+  .pill.paid{background:#16a34a;color:#fff}
+  .pill.unpaid{background:#dc2626;color:#fff}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
   .box{border:1px solid #d6dee5;border-radius:10px;padding:10px 12px}
   .row{display:flex;gap:8px;font-size:12.5px;padding:3px 0}.k{width:66px;color:#666}.v{font-weight:600}
@@ -489,17 +490,37 @@ function printSlip(o,cust){
 }
 
 function printLabel(o,cust){
+  const note=o.method_note||'';
+  const parts=note.split(' | ').filter(Boolean);
+  const racketPart=parts.find(p=>/^拍\d+:/.test(p))||'';
+  let stringName='';
+  if(racketPart){
+    const sm=racketPart.match(/(線材:|自備線:)\s*([^線]+)/);
+    if(sm) stringName=sm[2].replace(/線色:.*/,'').trim();
+  }
+  if(!stringName) stringName=parseLineDetail(o);
   const paid=isPaid(o);
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
-  <style>@page{size:40mm 30mm;margin:0}body{margin:0;font-family:sans-serif;color:#000}
-  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;font-size:7.5pt}
-  .pay{font-weight:900;font-size:8.5pt;margin-top:2px}</style></head><body>
+  <style>
+  @page{size:40mm 30mm;margin:0}
+  body{margin:0;font-family:sans-serif;color:#000}
+  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:8pt;line-height:1.35}
+  .no{font-size:7pt;color:#333}
+  .cust{font-size:10pt;font-weight:900}
+  .racket{font-size:8.5pt;font-weight:700}
+  .line{font-size:8pt;font-weight:700}
+  .tens{font-size:10pt;font-weight:900}
+  .pay{font-size:9pt;font-weight:900;margin-top:1mm;padding:1mm 2mm;border-radius:3px}
+  .pay.paid{background:#16a34a;color:#fff}
+  .pay.unpaid{background:#dc2626;color:#fff}
+  </style></head><body>
   <div class="lbl">
-    <div>${o.order_no}</div>
-    <div><b>${cust.name||''} ${(cust.phone||'').slice(-3)}</b></div>
-    <div>${o.racket_brand||''} ${o.racket_model||''}</div>
-    <div>直${o.v_tension}/橫${o.h_tension}磅</div>
-    <div class="pay">${paid?'已收款':'未收款'}</div>
+    <div class="no">${o.order_no}</div>
+    <div class="cust">${cust.name||''} ${(cust.phone||'').slice(-3)}</div>
+    <div class="racket">${o.racket_brand||''} ${o.racket_model||''}</div>
+    <div class="line">${stringName}</div>
+    <div class="tens">直${o.v_tension}/橫${o.h_tension}磅</div>
+    <div class="pay ${paid?'paid':'unpaid'}">${paid?'已收款':'未收款'}</div>
   </div>
   <script>window.onload=()=>window.print();<\/script></body></html>`;
   const w=window.open('','_blank');w.document.write(html);w.document.close();
