@@ -5,38 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>穿線訂單後台｜南部焦點羽球</title>
 <script>
-window.CFG={
-  SUPABASE_URL:'https://pjztarywnndfzifvpbty.supabase.co',
-  SUPABASE_ANON_KEY:'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE'
-};
+window.CFG={SUPABASE_URL:'https://pjztarywnndfzifvpbty.supabase.co',SUPABASE_ANON_KEY:'sb_publishable_ZV9Pmymfju1wreSCxC95hg_0p7mGECE'};
 window.ADMIN_PASS='ZAQ!23edcxsw';
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --bg:#f4f7f5;--card:#fff;--line:#dce5df;--text:#1f2a24;--muted:#6b7c72;
-  --green:#1b5e42;--green2:#2e7d5b;--blue:#2563eb;
-}
+:root{--bg:#f4f7f5;--card:#fff;--line:#dce5df;--text:#1f2a24;--muted:#6b7c72;--green:#1b5e42;--green2:#2e7d5b;--blue:#2563eb}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding:0 16px 60px}
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding:0 16px 60px}
 .header{background:var(--green);color:#fff;padding:16px 20px;margin:0 -16px 16px;display:flex;justify-content:space-between;align-items:center}
-.header h1{font-size:18px;margin:0}
-.header small{opacity:.85;font-size:11px;display:block;margin-top:2px}
+.header h1{font-size:18px;margin:0}.header small{opacity:.85;font-size:11px;display:block;margin-top:2px}
 .header button{background:#fff;color:var(--green);border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}
 .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:10px}
 @media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
-.stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .stat-card.dark{background:var(--green);color:#fff;border-color:var(--green)}
-.stat-label{font-size:11px;color:var(--muted);margin-bottom:6px}
-.stat-card.dark .stat-label{color:#d7eee2}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:6px}.stat-card.dark .stat-label{color:#d7eee2}
 .stat-value{font-size:22px;font-weight:900;line-height:1.1}
-.stat-sub{font-size:11px;color:var(--muted);margin-top:6px}
-.stat-card.dark .stat-sub{color:#d7eee2}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:6px}.stat-card.dark .stat-sub{color:#d7eee2}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
-.card-title{font-size:13px;font-weight:800;margin-bottom:2px}
-.card-sub{font-size:11px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card-title{font-size:13px;font-weight:800;margin-bottom:2px}.card-sub{font-size:11px;color:var(--muted)}
 .card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
 .bars{display:flex;align-items:flex-end;gap:4px;height:110px;border-bottom:1px solid var(--line);padding:0 4px}
 .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:6px}
@@ -45,11 +35,8 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto S
 .bar .lbl{font-size:9px;color:var(--muted);margin-top:4px;white-space:nowrap}
 .empty-chart{height:110px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
 .member-row{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 1fr 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
-.member-row:last-child{border-bottom:none}
-.member-name{font-weight:800}
-.member-phone{font-size:11px;color:var(--muted)}
-.progress{height:8px;background:#e5ebe7;border-radius:999px;overflow:hidden}
-.progress .in{height:100%;background:var(--green2);border-radius:999px}
+.member-row:last-child{border-bottom:none}.member-name{font-weight:800}.member-phone{font-size:11px;color:var(--muted)}
+.progress{height:8px;background:#e5ebe7;border-radius:999px;overflow:hidden}.progress .in{height:100%;background:var(--green2);border-radius:999px}
 .free-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:#eef2f0;color:var(--muted);font-size:11px;font-weight:700}
 .free-tag.ready{background:#dcfce7;color:#166534}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
@@ -63,21 +50,21 @@ table.list th{background:#f0f5f2;color:#4a5f53;text-align:left;padding:10px 12px
 table.list td{padding:10px 12px;border-bottom:1px solid #eef2ef;vertical-align:top}
 table.list tr:last-child td{border-bottom:none}
 .mono{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--muted)}
-.sub{font-size:11px;color:var(--muted);margin-top:2px}
-.price{font-weight:900;color:var(--green)}
+.sub{font-size:11px;color:var(--muted);margin-top:2px}.price{font-weight:900;color:var(--green)}
 .badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
-.badge.pending{background:#fef3c7;color:#92400e}
-.badge.accepted{background:#dbeafe;color:#1e40af}
-.badge.stringing{background:#ede9fe;color:#5b21b6}
-.badge.ready{background:#dcfce7;color:#166534}
-.badge.completed{background:#e5e7eb;color:#374151}
-.badge.cancelled{background:#fee2e2;color:#991b1b}
+.badge.pending{background:#fef3c7;color:#92400e}.badge.accepted{background:#dbeafe;color:#1e40af}
+.badge.stringing{background:#ede9fe;color:#5b21b6}.badge.ready{background:#dcfce7;color:#166534}
+.badge.completed{background:#e5e7eb;color:#374151}.badge.cancelled{background:#fee2e2;color:#991b1b}
 .actions{display:flex;gap:5px;flex-wrap:wrap}
 .actions button{border:0;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
-.b1{background:#3b82f6;color:#fff}.b2{background:#8b5cf6;color:#fff}.b3{background:#22c55e;color:#fff}.b4{background:#e5e7eb;color:#111}.b5{background:#b91c1c;color:#fff}.bp{background:#f59e0b;color:#111}.bl{background:#14b8a6;color:#fff}.br{background:#0ea5e9;color:#fff}
+.b1{background:#3b82f6;color:#fff}.b2{background:#8b5cf6;color:#fff}.b3{background:#22c55e;color:#fff}
+.b4{background:#e5e7eb;color:#111}.b5{background:#b91c1c;color:#fff}.bp{background:#f59e0b;color:#111}
+.bl{background:#14b8a6;color:#fff}.br{background:#0ea5e9;color:#fff}
 .login{max-width:340px;margin:90px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
 .login h1{font-size:18px;margin:0 0 4px}
-.login input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px;margin:14px 0;font-size:14px}
+.login .pw-wrap{display:flex;align-items:center;gap:8px;margin:14px 0}
+.login input{flex:1;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:14px}
+.login .eye{background:#eef2f0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;font-weight:800;cursor:pointer;color:var(--green);white-space:nowrap}
 .login button{width:100%;background:var(--green);color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;cursor:pointer}
 #app{display:none}
 </style>
@@ -87,7 +74,10 @@ table.list tr:last-child td{border-bottom:none}
 <div class="login" id="login">
   <h1>穿線訂單後台</h1>
   <small style="color:#6b7c72">南部焦點羽球</small>
-  <input id="pw" type="password" placeholder="請輸入後台密碼" onkeydown="if(event.key==='Enter')tryLogin()">
+  <div class="pw-wrap">
+    <input id="pw" type="password" placeholder="請輸入後台密碼" onkeydown="if(event.key==='Enter')tryLogin()">
+    <button type="button" class="eye" id="eyeBtn" onclick="togglePw()">顯示</button>
+  </div>
   <button onclick="tryLogin()">進入</button>
 </div>
 
@@ -98,47 +88,21 @@ table.list tr:last-child td{border-bottom:none}
   </div>
 
   <div class="stats-grid">
-    <div class="stat-card dark">
-      <div class="stat-label">今日</div>
-      <div class="stat-value" id="sTodayAmt">$0</div>
-      <div class="stat-sub" id="sTodaySub">0 筆・0 支</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">本週</div>
-      <div class="stat-value" id="sWeekAmt">$0</div>
-      <div class="stat-sub" id="sWeekSub">0 筆・0 支</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">本月</div>
-      <div class="stat-value" id="sMonthAmt">$0</div>
-      <div class="stat-sub" id="sMonthSub">0 筆・0 支</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">本年</div>
-      <div class="stat-value" id="sYearAmt">$0</div>
-      <div class="stat-sub" id="sYearSub">0 筆・0 支</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">待處理</div>
-      <div class="stat-value" id="sPending">0</div>
-      <div class="stat-sub" id="sPendingSub">0 支球拍</div>
-    </div>
+    <div class="stat-card dark"><div class="stat-label">今日</div><div class="stat-value" id="sTodayAmt">$0</div><div class="stat-sub" id="sTodaySub">0 筆・0 支</div></div>
+    <div class="stat-card"><div class="stat-label">本週</div><div class="stat-value" id="sWeekAmt">$0</div><div class="stat-sub" id="sWeekSub">0 筆・0 支</div></div>
+    <div class="stat-card"><div class="stat-label">本月</div><div class="stat-value" id="sMonthAmt">$0</div><div class="stat-sub" id="sMonthSub">0 筆・0 支</div></div>
+    <div class="stat-card"><div class="stat-label">本年</div><div class="stat-value" id="sYearAmt">$0</div><div class="stat-sub" id="sYearSub">0 筆・0 支</div></div>
+    <div class="stat-card"><div class="stat-label">待處理</div><div class="stat-value" id="sPending">0</div><div class="stat-sub" id="sPendingSub">0 支球拍</div></div>
   </div>
   <div class="card-sub" style="margin-bottom:14px">統計不含已取消訂單</div>
 
   <div class="grid2">
     <div class="card">
-      <div class="card-head">
-        <div><div class="card-title">本月每日金額</div><div class="card-sub" id="monthSum">合計 $0・0 支</div></div>
-        <div class="card-sub" id="monthLabel"></div>
-      </div>
+      <div class="card-head"><div><div class="card-title">本月每日金額</div><div class="card-sub" id="monthSum">合計 $0・0 支</div></div><div class="card-sub" id="monthLabel"></div></div>
       <div id="monthChart"></div>
     </div>
     <div class="card">
-      <div class="card-head">
-        <div><div class="card-title">今年每月金額</div><div class="card-sub" id="yearSum">合計 $0・0 支</div></div>
-        <div class="card-sub" id="yearLabel"></div>
-      </div>
+      <div class="card-head"><div><div class="card-title">今年每月金額</div><div class="card-sub" id="yearSum">合計 $0・0 支</div></div><div class="card-sub" id="yearLabel"></div></div>
       <div id="yearChart"></div>
     </div>
   </div>
@@ -164,12 +128,7 @@ table.list tr:last-child td{border-bottom:none}
 
   <div class="table-wrap">
     <table class="list">
-      <thead>
-        <tr>
-          <th>工單號</th><th>下單時間</th><th>顧客</th><th>球拍 / 內容</th>
-          <th>磅數</th><th>金額</th><th>狀態</th><th>操作</th>
-        </tr>
-      </thead>
+      <thead><tr><th>工單號</th><th>下單時間</th><th>顧客</th><th>球拍 / 內容</th><th>磅數</th><th>金額</th><th>狀態</th><th>操作</th></tr></thead>
       <tbody id="tbody"></tbody>
     </table>
   </div>
@@ -180,6 +139,13 @@ const db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
 const LABEL={pending:'待處理',accepted:'已接單',stringing:'穿線中',ready:'待取拍',completed:'已完成',cancelled:'已取消'};
 let ORDERS=[], ADDONS=[], POINTS={}, CUST_MAP={}, FILTER_STATUS='all';
 
+function togglePw(){
+  const inp=document.getElementById('pw');
+  const btn=document.getElementById('eyeBtn');
+  if(inp.type==='password'){inp.type='text';btn.textContent='隱藏';}
+  else{inp.type='password';btn.textContent='顯示';}
+}
+
 function tryLogin(){
   if(document.getElementById('pw').value===ADMIN_PASS){
     localStorage.setItem('jd_admin_ok','1');showApp();
@@ -188,264 +154,168 @@ function tryLogin(){
 function showApp(){
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.display='block';
-  initMonth();
-  loadOrders();
+  initMonth(); loadOrders();
 }
 if(localStorage.getItem('jd_admin_ok')==='1') showApp();
 
 function initMonth(){
-  const now=new Date();
-  const y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0');
+  const now=new Date(),y=now.getFullYear(),m=String(now.getMonth()+1).padStart(2,'0');
   document.getElementById('filterMonth').value=`${y}-${m}`;
   document.getElementById('filterMonth').addEventListener('change',render);
 }
-
 function setFilter(el){
   document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on');
-  FILTER_STATUS=el.dataset.status;
-  render();
+  el.classList.add('on'); FILTER_STATUS=el.dataset.status; render();
 }
 
 async function loadOrders(){
   const {data:orders,error}=await db.from('orders').select('*').order('created_at',{ascending:false});
   if(error){alert('讀取失敗：'+error.message);return;}
   ORDERS=orders||[];
-  const {data:addons}=await db.from('addons').select('*');
-  ADDONS=addons||[];
-  const {data:oa}=await db.from('order_addons').select('*');
-  window.ORDER_ADDONS=oa||[];
-  const {data:cs}=await db.from('customers').select('*');
-  CUST_MAP={};(cs||[]).forEach(c=>CUST_MAP[c.id]=c);
-  const {data:pt}=await db.from('customer_points').select('*');
-  POINTS={};(pt||[]).forEach(p=>{if(p.phone)POINTS[p.phone]=p.balance||0;});
+  const {data:ad}=await db.from('addons').select('*'); ADDONS=ad||[];
+  const {data:oa}=await db.from('order_addons').select('*'); window.ORDER_ADDONS=oa||[];
+  const {data:cs}=await db.from('customers').select('*'); CUST_MAP={};(cs||[]).forEach(c=>CUST_MAP[c.id]=c);
+  const {data:pt}=await db.from('customer_points').select('*'); POINTS={};(pt||[]).forEach(p=>{if(p.phone)POINTS[p.phone]=p.balance||0;});
   render();
 }
 
 function racketCount(o){
-  if(o.method_note){
-    const m=o.method_note.match(/拍\d+:/g);
-    if(m&&m.length>0) return m.length;
-  }
+  if(o.method_note){const m=o.method_note.match(/拍\d+:/g);if(m&&m.length)return m.length;}
   return 1;
 }
-
-function render(){
-  renderStats();
-  renderCharts();
-  renderMembers();
-  renderTable();
-}
+function render(){renderStats();renderCharts();renderMembers();renderTable();}
 
 function renderStats(){
   const valid=ORDERS.filter(o=>o.status!=='cancelled');
   const now=new Date();
-  const startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const st=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const day=now.getDay()===0?6:now.getDay()-1;
-  const startWeek=new Date(now.getFullYear(),now.getMonth(),now.getDate()-day);
-  const startMonth=new Date(now.getFullYear(),now.getMonth(),1);
-  const startYear=new Date(now.getFullYear(),0,1);
-
-  const sum=(arr)=>arr.reduce((s,o)=>s+(o.subtotal||0),0);
-  const cnt=(arr)=>arr.reduce((s,o)=>s+racketCount(o),0);
-
-  const today=valid.filter(o=>new Date(o.created_at)>=startToday);
-  const week=valid.filter(o=>new Date(o.created_at)>=startWeek);
-  const month=valid.filter(o=>new Date(o.created_at)>=startMonth);
-  const year=valid.filter(o=>new Date(o.created_at)>=startYear);
+  const sw=new Date(now.getFullYear(),now.getMonth(),now.getDate()-day);
+  const sm=new Date(now.getFullYear(),now.getMonth(),1);
+  const sy=new Date(now.getFullYear(),0,1);
+  const sum=a=>a.reduce((s,o)=>s+(o.subtotal||0),0);
+  const cnt=a=>a.reduce((s,o)=>s+racketCount(o),0);
+  const today=valid.filter(o=>new Date(o.created_at)>=st);
+  const week=valid.filter(o=>new Date(o.created_at)>=sw);
+  const month=valid.filter(o=>new Date(o.created_at)>=sm);
+  const year=valid.filter(o=>new Date(o.created_at)>=sy);
   const pending=ORDERS.filter(o=>o.status==='pending');
-
-  document.getElementById('sTodayAmt').textContent='$'+sum(today).toLocaleString();
-  document.getElementById('sTodaySub').textContent=`${today.length} 筆・${cnt(today)} 支`;
-  document.getElementById('sWeekAmt').textContent='$'+sum(week).toLocaleString();
-  document.getElementById('sWeekSub').textContent=`${week.length} 筆・${cnt(week)} 支`;
-  document.getElementById('sMonthAmt').textContent='$'+sum(month).toLocaleString();
-  document.getElementById('sMonthSub').textContent=`${month.length} 筆・${cnt(month)} 支`;
-  document.getElementById('sYearAmt').textContent='$'+sum(year).toLocaleString();
-  document.getElementById('sYearSub').textContent=`${year.length} 筆・${cnt(year)} 支`;
-  document.getElementById('sPending').textContent=pending.length;
-  document.getElementById('sPendingSub').textContent=`${cnt(pending)} 支球拍`;
+  sTodayAmt.textContent='$'+sum(today).toLocaleString(); sTodaySub.textContent=`${today.length} 筆・${cnt(today)} 支`;
+  sWeekAmt.textContent='$'+sum(week).toLocaleString(); sWeekSub.textContent=`${week.length} 筆・${cnt(week)} 支`;
+  sMonthAmt.textContent='$'+sum(month).toLocaleString(); sMonthSub.textContent=`${month.length} 筆・${cnt(month)} 支`;
+  sYearAmt.textContent='$'+sum(year).toLocaleString(); sYearSub.textContent=`${year.length} 筆・${cnt(year)} 支`;
+  sPending.textContent=pending.length; sPendingSub.textContent=`${cnt(pending)} 支球拍`;
 }
 
 function renderCharts(){
-  const monthVal=document.getElementById('filterMonth').value;
-  const [y,m]=monthVal.split('-').map(Number);
-  document.getElementById('monthLabel').textContent=`${y}-${String(m).padStart(2,'0')}`;
-  document.getElementById('yearLabel').textContent=`${y} 年`;
-
+  const mv=document.getElementById('filterMonth').value;
+  const [y,m]=mv.split('-').map(Number);
+  monthLabel.textContent=`${y}-${String(m).padStart(2,'0')}`;
+  yearLabel.textContent=`${y} 年`;
   const valid=ORDERS.filter(o=>o.status!=='cancelled');
-  const monthOrders=valid.filter(o=>{
-    const d=new Date(o.created_at);
-    return d.getFullYear()===y&&d.getMonth()+1===m;
-  });
-  const monthTotal=monthOrders.reduce((s,o)=>s+(o.subtotal||0),0);
-  document.getElementById('monthSum').textContent=`合計 $${monthTotal.toLocaleString()}・${monthOrders.reduce((s,o)=>s+racketCount(o),0)} 支`;
-
-  const daysInMonth=new Date(y,m,0).getDate();
-  const daily=Array(daysInMonth).fill(0);
-  monthOrders.forEach(o=>{daily[new Date(o.created_at).getDate()-1]+=(o.subtotal||0);});
+  const mo=valid.filter(o=>{const d=new Date(o.created_at);return d.getFullYear()===y&&d.getMonth()+1===m;});
+  const mt=mo.reduce((s,o)=>s+(o.subtotal||0),0);
+  monthSum.textContent=`合計 $${mt.toLocaleString()}・${mo.reduce((s,o)=>s+racketCount(o),0)} 支`;
+  const dim=new Date(y,m,0).getDate(),daily=Array(dim).fill(0);
+  mo.forEach(o=>{daily[new Date(o.created_at).getDate()-1]+=(o.subtotal||0);});
   const maxD=Math.max(...daily,1);
-  let mh='';
-  if(monthTotal===0) mh='<div class="empty-chart">本月尚無資料</div>';
-  else{
-    mh='<div class="bars">';
-    daily.forEach((v,i)=>{
-      const h=v>0?Math.max(6,Math.round(v/maxD*90)):2;
-      mh+=`<div class="bar"><div class="fill" style="height:${h}px" title="$${v}"></div><div class="lbl">${i+1}</div></div>`;
-    });
-    mh+='</div>';
-  }
-  document.getElementById('monthChart').innerHTML=mh;
+  let mh=mt===0?'<div class="empty-chart">本月尚無資料</div>':'<div class="bars">'+daily.map((v,i)=>`<div class="bar"><div class="fill" style="height:${v>0?Math.max(6,Math.round(v/maxD*90)):2}px" title="$${v}"></div><div class="lbl">${i+1}</div></div>`).join('')+'</div>';
+  monthChart.innerHTML=mh;
 
-  const yearOrders=valid.filter(o=>new Date(o.created_at).getFullYear()===y);
-  const yearTotal=yearOrders.reduce((s,o)=>s+(o.subtotal||0),0);
-  document.getElementById('yearSum').textContent=`合計 $${yearTotal.toLocaleString()}・${yearOrders.reduce((s,o)=>s+racketCount(o),0)} 支`;
+  const yo=valid.filter(o=>new Date(o.created_at).getFullYear()===y);
+  const yt=yo.reduce((s,o)=>s+(o.subtotal||0),0);
+  yearSum.textContent=`合計 $${yt.toLocaleString()}・${yo.reduce((s,o)=>s+racketCount(o),0)} 支`;
   const monthly=Array(12).fill(0);
-  yearOrders.forEach(o=>{monthly[new Date(o.created_at).getMonth()]+=(o.subtotal||0);});
+  yo.forEach(o=>{monthly[new Date(o.created_at).getMonth()]+=(o.subtotal||0);});
   const maxM=Math.max(...monthly,1);
-  let yh='';
-  if(yearTotal===0) yh='<div class="empty-chart">今年尚無資料</div>';
-  else{
-    yh='<div class="bars">';
-    monthly.forEach((v,i)=>{
-      const h=v>0?Math.max(6,Math.round(v/maxM*90)):2;
-      yh+=`<div class="bar"><div class="fill blue" style="height:${h}px" title="$${v}"></div><div class="lbl">${i+1}月</div></div>`;
-    });
-    yh+='</div>';
-  }
-  document.getElementById('yearChart').innerHTML=yh;
+  let yh=yt===0?'<div class="empty-chart">今年尚無資料</div>':'<div class="bars">'+monthly.map((v,i)=>`<div class="bar"><div class="fill blue" style="height:${v>0?Math.max(6,Math.round(v/maxM*90)):2}px" title="$${v}"></div><div class="lbl">${i+1}月</div></div>`).join('')+'</div>';
+  yearChart.innerHTML=yh;
 }
 
 function renderMembers(){
   const valid=ORDERS.filter(o=>o.status!=='cancelled');
   const map={};
   valid.forEach(o=>{
-    const c=CUST_MAP[o.customer_id]||{};
-    const phone=c.phone||'—';
+    const c=CUST_MAP[o.customer_id]||{},phone=c.phone||'—';
     if(!map[phone]) map[phone]={name:c.name||'—',phone,count:0,last:o.created_at};
-    if(o.is_store_string && !o.redeem_point) map[phone].count+=racketCount(o);
+    if(o.is_store_string&&!o.redeem_point) map[phone].count+=racketCount(o);
     if(new Date(o.created_at)>new Date(map[phone].last)) map[phone].last=o.created_at;
   });
   const arr=Object.values(map);
-  document.getElementById('memberCount').textContent=`共 ${arr.length} 位客人`;
-  document.getElementById('memberSub').textContent=arr.some(a=>a.count>=10)?'目前有人有可用的免費次數':'目前沒有人有可用的免費次數';
-
-  const box=document.getElementById('memberList');
-  if(!arr.length){box.innerHTML='<div class="card-sub">尚無顧客集點資料</div>';return;}
-  box.innerHTML=arr.map(a=>{
-    const progress=Math.min(a.count,10);
-    const free=Math.floor(a.count/10);
-    const remain=free>0?`可用 ${free} 次`:`再 ${10-(a.count%10)} 支`;
-    const d=new Date(a.last);
-    const ds=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+  memberCount.textContent=`共 ${arr.length} 位客人`;
+  memberSub.textContent=arr.some(a=>a.count>=10)?'目前有人有可用的免費次數':'目前沒有人有可用的免費次數';
+  if(!arr.length){memberList.innerHTML='<div class="card-sub">尚無顧客集點資料</div>';return;}
+  memberList.innerHTML=arr.map(a=>{
+    const p=Math.min(a.count,10),free=Math.floor(a.count/10);
+    const rem=free>0?`可用 ${free} 次`:`再 ${10-(a.count%10)} 支`;
+    const d=new Date(a.last),ds=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
     return `<div class="member-row">
       <div><div class="member-name">${a.name}</div><div class="member-phone">${a.phone}</div></div>
       <div><b>${a.count}</b> 支</div>
-      <div><div class="progress"><div class="in" style="width:${progress*10}%"></div></div><div class="member-phone" style="margin-top:3px">${progress}/10</div></div>
-      <div><span class="free-tag ${free>0?'ready':''}">${remain}</span></div>
+      <div><div class="progress"><div class="in" style="width:${p*10}%"></div></div><div class="member-phone" style="margin-top:3px">${p}/10</div></div>
+      <div><span class="free-tag ${free>0?'ready':''}">${rem}</span></div>
       <div class="member-phone">最後下單 ${ds}</div>
     </div>`;
   }).join('');
 }
 
 function parseLineDetail(o){
-  if(o.self_string) return '自備線';
-  const note=o.method_note||'';
-  const cm=note.match(/線色[：:]?\s*([^/|\s]+)/);
+  if(o.self_string)return '自備線';
+  const note=o.method_note||'',cm=note.match(/線色[：:]?\s*([^/|\s]+)/);
   return `店內線${cm?`（${cm[1]}）`:''}`;
 }
 
 function renderTable(){
-  const monthVal=document.getElementById('filterMonth').value;
+  const mv=document.getElementById('filterMonth').value;
   const arr=ORDERS.filter(o=>{
-    if(FILTER_STATUS!=='all'&&o.status!==FILTER_STATUS) return false;
-    if(monthVal&&o.created_at){
-      const d=new Date(o.created_at);
-      const ym=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-      if(ym!==monthVal) return false;
-    }
+    if(FILTER_STATUS!=='all'&&o.status!==FILTER_STATUS)return false;
+    if(mv&&o.created_at){const d=new Date(o.created_at),ym=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;if(ym!==mv)return false;}
     return true;
   });
-  const tbody=document.getElementById('tbody');
-  if(!arr.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:#6b7c72;padding:24px">目前沒有符合條件的工單</td></tr>';return;}
-  tbody.innerHTML='';
+  const tb=document.getElementById('tbody');
+  if(!arr.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#6b7c72;padding:24px">目前沒有符合條件的工單</td></tr>';return;}
+  tb.innerHTML='';
   arr.forEach(o=>{
-    const cust=CUST_MAP[o.customer_id]||{};
-    const d=new Date(o.created_at);
+    const cust=CUST_MAP[o.customer_id]||{},d=new Date(o.created_at);
     const ds=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     const tr=document.createElement('tr');
-    tr.innerHTML=`
-      <td class="mono">${o.order_no||''}</td>
-      <td>${ds}</td>
-      <td><b>${cust.name||'—'}</b><div class="sub">${cust.phone||''}</div></td>
-      <td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td>
-      <td>直 ${o.v_tension} / 橫 ${o.h_tension}</td>
-      <td class="price">$${o.subtotal||0}</td>
-      <td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td>
-      <td><div class="actions"></div></td>
-    `;
-    const btns=tr.querySelector('.actions');
-    if(o.status==='pending'){
-      addBtn(btns,'接單','b1',()=>setStatus(o,'accepted'));
-      addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
-    }else if(o.status==='accepted'){
-      addBtn(btns,'開始穿線','b2',()=>setStatus(o,'stringing'));
-      addBtn(btns,'工單列印','bp',()=>printSlip(o,cust));
-      addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
-      addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
-    }else if(o.status==='stringing'){
-      addBtn(btns,'穿線完成','b3',()=>setStatus(o,'ready'));
-      addBtn(btns,'工單列印','bp',()=>printSlip(o,cust));
-      addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
-    }else if(o.status==='ready'){
-      addBtn(btns,'取拍完成','b4',()=>completeOrder(o));
-      addBtn(btns,'工單列印','bp',()=>printSlip(o,cust));
-      addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
-    }else if(o.status==='completed'){
-      addBtn(btns,'工單列印','bp',()=>printSlip(o,cust));
-      addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
-    }else if(o.status==='cancelled'){
-      addBtn(btns,'恢復待處理','br',()=>restoreOrder(o));
-    }
-    tbody.appendChild(tr);
+    tr.innerHTML=`<td class="mono">${o.order_no||''}</td><td>${ds}</td><td><b>${cust.name||'—'}</b><div class="sub">${cust.phone||''}</div></td><td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td><td>直 ${o.v_tension} / 橫 ${o.h_tension}</td><td class="price">$${o.subtotal||0}</td><td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td><td><div class="actions"></div></td>`;
+    const b=tr.querySelector('.actions');
+    if(o.status==='pending'){addBtn(b,'接單','b1',()=>setStatus(o,'accepted'));addBtn(b,'取消','b5',()=>setStatus(o,'cancelled'));}
+    else if(o.status==='accepted'){addBtn(b,'開始穿線','b2',()=>setStatus(o,'stringing'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));addBtn(b,'取消','b5',()=>setStatus(o,'cancelled'));}
+    else if(o.status==='stringing'){addBtn(b,'穿線完成','b3',()=>setStatus(o,'ready'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));}
+    else if(o.status==='ready'){addBtn(b,'取拍完成','b4',()=>completeOrder(o));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));}
+    else if(o.status==='completed'){addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));}
+    else if(o.status==='cancelled'){addBtn(b,'恢復待處理','br',()=>restoreOrder(o));}
+    tb.appendChild(tr);
   });
 }
-
-function addBtn(p,label,cls,fn){
-  const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;p.appendChild(b);
-}
+function addBtn(p,l,c,fn){const b=document.createElement('button');b.className=c;b.textContent=l;b.onclick=fn;p.appendChild(b);}
 
 async function restoreOrder(o){
-  if(!confirm('確認把這張已取消的工單恢復為「待處理」？')) return;
+  if(!confirm('確認恢復為待處理？'))return;
   const {error}=await db.from('orders').update({status:'pending'}).eq('id',o.id);
   if(error){alert('恢復失敗：'+error.message);return;}
   await loadOrders();
 }
-
 async function setStatus(o,status){
-  if(status==='cancelled'&&!confirm('確定要取消這張工單？')) return;
-  const patch={status};
-  if(status==='accepted') patch.accepted_at=new Date().toISOString();
+  if(status==='cancelled'&&!confirm('確定取消這張工單？'))return;
+  const patch={status}; if(status==='accepted')patch.accepted_at=new Date().toISOString();
   const {error}=await db.from('orders').update(patch).eq('id',o.id);
   if(error){alert('更新失敗：'+error.message);return;}
   await loadOrders();
 }
-
 async function completeOrder(o){
-  if(!confirm('確認顧客已取拍？會寫入集點流水。')) return;
+  if(!confirm('確認顧客已取拍？會寫入集點。'))return;
   const {error}=await db.from('orders').update({status:'completed',completed_at:new Date().toISOString()}).eq('id',o.id);
   if(error){alert('更新失敗：'+error.message);return;}
-  const cust=CUST_MAP[o.customer_id]||{};
-  const phone=cust.phone||'';
-  const cur=POINTS[phone]||0;
+  const cust=CUST_MAP[o.customer_id]||{},phone=cust.phone||'',cur=POINTS[phone]||0;
   let delta=0,type='';
   if(o.redeem_point){delta=-10;type='redeem';}
   else if(o.is_store_string){delta=racketCount(o);type='earn';}
   if(delta!==0){
     const bal=Math.max(cur+delta,0);
-    await db.from('point_ledger').insert({
-      customer_id:o.customer_id,order_id:o.id,type,delta,balance_after:bal,confirmed_by:'admin'
-    });
+    await db.from('point_ledger').insert({customer_id:o.customer_id,order_id:o.id,type,delta,balance_after:bal,confirmed_by:'admin'});
   }
   await loadOrders();
 }
@@ -454,62 +324,50 @@ function exportCSV(){
   const rows=[['工單號','下單時間','顧客','電話','球拍','磅數','金額','狀態','線材']];
   ORDERS.forEach(o=>{
     const c=CUST_MAP[o.customer_id]||{};
-    rows.push([
-      o.order_no||'',o.created_at||'',c.name||'',c.phone||'',
-      `${o.racket_brand||''} ${o.racket_model||''}`,
-      `直${o.v_tension}/橫${o.h_tension}`,o.subtotal||0,
-      LABEL[o.status]||o.status,parseLineDetail(o)
-    ]);
+    rows.push([o.order_no||'',o.created_at||'',c.name||'',c.phone||'',`${o.racket_brand||''} ${o.racket_model||''}`,`直${o.v_tension}/橫${o.h_tension}`,o.subtotal||0,LABEL[o.status]||o.status,parseLineDetail(o)]);
   });
   const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 
-/* ===== 穿線服務工單列印 ===== */
+/* ===== 穿線服務工單 ===== */
 function printSlip(o,cust){
-  const note=o.method_note||'';
-  const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
-    .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return a?a.name:'加購項目';});
+  const note=o.method_note||'',parts=note.split(' | ').filter(Boolean);
+  const rackets=parts.filter(p=>/^拍\d+:/.test(p));
+  const other=parts.filter(p=>!/^拍\d+:/.test(p)).join(' / ');
+  const phone=cust.phone||'',pts=POINTS[phone]||0;
+  const d=new Date(o.created_at);
+  const created=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  const done=o.completed_at?new Date(o.completed_at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
 
-  const parts=note.split(' | ').filter(Boolean);
-  const racketParts=parts.filter(p=>/^拍\d+:/.test(p));
-  const cover=parts.find(p=>p.startsWith('收拍套:'))||'';
-  const other=parts.find(p=>p.startsWith('其他備註:'))||'';
-  const extraNote=[cover,other,addons.length?'加購：'+addons.join('、'):''].filter(Boolean).join(' / ')||'—';
-
-  const rows=racketParts.length?racketParts.map((p,i)=>{
-    const clean=p.replace(/^拍\d+:/,'').trim();
-    const m=clean.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
-    let racket='',tension='',method='',line='',color='';
-    if(m){
-      racket=m[1];
-      tension=`直${m[2]}/橫${m[3]}`;
+  let rows='';
+  if(rackets.length){
+    rows=rackets.map((p,i)=>{
+      const c=p.replace(/^拍\d+:/,'').trim();
+      const m=c.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
+      if(!m)return `<tr><td>${i+1}</td><td class="l">${c}</td><td class="l">—</td><td>—</td><td>—</td><td class="r">${i===0?'$'+(o.subtotal||0):''}</td></tr>`;
       const rest=m[4];
-      const sm=rest.match(/(.*?)\s+(線材:|自備線:)(.*)$/);
-      if(sm){method=sm[1].trim();line=sm[2]+sm[3];}
-      else method=rest;
-      const cm=line.match(/線色:([^\s/|]+)/);
-      if(cm)color=cm[1];
-      line=line.replace(/\s*線色:[^\s/|]+/,'').replace(/線材:/,'').trim();
-    }else{
-      racket=clean;
-    }
-    return `<tr>
-      <td>${i+1}</td>
-      <td class="left">${racket}</td>
-      <td class="left">${line||'—'}</td>
-      <td>${color||'—'}</td>
-      <td>${tension||`直${o.v_tension}/橫${o.h_tension}`}</td>
-      <td class="right">${i===0?`$${o.subtotal||0}`:''}</td>
-    </tr>`;
-  }).join(''):`<tr><td>1</td><td class="left">${o.racket_brand||''} ${o.racket_model||''}</td><td class="left">${lineDetailText(o)}</td><td>${colorText(o)}</td><td>直${o.v_tension}/橫${o.h_tension}</td><td class="right">$${o.subtotal||0}</td></tr>`;
+      const sm=rest.match(/^(.*?)\s+(線材:|自備線:)(.*)$/);
+      let method=sm?sm[1].trim():rest,line=sm?sm[2]+sm[3]:'—',color='—';
+      if(sm){const cm=line.match(/線色:([^\s/|]+)/);if(cm){color=cm[1];line=line.replace(/\s*線色:[^\s/|]+/,'');}line=line.replace(/線材:/,'').trim();}
+      return `<tr><td>${i+1}</td><td class="l">${m[1]}</td><td class="l">${line}</td><td>${color}</td><td>直${m[2]}/橫${m[3]}</td><td class="r">${i===0?'$'+(o.subtotal||0):''}</td></tr>`;
+    }).join('');
+  }else{
+    rows=`<tr><td>1</td><td class="l">${o.racket_brand||''} ${o.racket_model||''}</td><td class="l">${parseLineDetail(o)}</td><td>—</td><td>直${o.v_tension}/橫${o.h_tension}</td><td class="r">$${o.subtotal||0}</td></tr>`;
+  }
 
-  const phone=cust.phone||'';
-  const points=POINTS[phone]||0;
-  const progress=Math.min(points,10);
-  const created=o.created_at?new Date(o.created_at).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  const complete=o.completed_at?new Date(o.completed_at).toLocaleString('zh-TW',{month:'numeric
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>穿線服務工單 ${o.order_no}</title>
+  <style>
+  @page{size:A4;margin:14mm}*{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang TC",sans-serif;color:#111}
+  .wrap{max-width:780px;margin:0 auto}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1b5e42;padding-bottom:10px}
+  .brand{font-size:20px;font-weight:900}
+  .sub{font-size:11px;color:#555;margin-top:6px;line-height:1.7}
+  .doc{text-align:right}.doc h2{margin:0;font-size:22px;letter-spacing:3px;color:#1b5e42}
+  .doc .no{font-size:12px;font-weight:800;margin-top:4px}.doc .meta{font-size:11px;color:#666;margin-top:4px}
+  .pill{display:inline-block;background:#e9f2ed;color:#1b5e42;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .box{border:1px solid #d6dee5;border-radius:
