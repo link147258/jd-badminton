@@ -13,9 +13,10 @@ window.ADMIN_PASS='ZAQ!23edcxsw';
 :root{--bg:#f4f7f5;--card:#fff;--line:#dce5df;--text:#1f2a24;--muted:#6b7c72;--green:#1b5e42;--green2:#2e7d5b;--blue:#2563eb}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);padding:0 16px 60px}
-.header{background:var(--green);color:#fff;padding:16px 20px;margin:0 -16px 16px;display:flex;justify-content:space-between;align-items:center}
+.header{background:var(--green);color:#fff;padding:16px 20px;margin:0 -16px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .header h1{font-size:18px;margin:0}.header small{opacity:.85;font-size:11px;display:block;margin-top:2px}
 .header button{background:#fff;color:var(--green);border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}
+.header .fix{background:#f59e0b;color:#111}
 .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:10px}
 @media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 .stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -88,7 +89,8 @@ table.list tr:last-child td{border-bottom:none}
 <div id="app">
   <div class="header">
     <div><h1>穿線訂單後台</h1><small>南部焦點羽球</small></div>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="fix" onclick="fixOldNotes()">補齊舊工單線材</button>
       <button onclick="loadOrders()">重新整理</button>
       <button onclick="logout()" style="background:#b91c1c;color:#fff">登出</button>
     </div>
@@ -393,7 +395,7 @@ function exportCSV(){
   a.download=`穿線訂單_${new Date().toISOString().slice(0,10)}.csv`;a.click();
 }
 
-/* 解析單一拍的線材與顏色 */
+/* 解析單拍的線材與顏色 */
 function parseRacketString(part){
   const s=(part||'').replace(/\s+/g,' ');
   let line='',color='';
@@ -420,6 +422,40 @@ function parseRacketString(part){
     if(m2) line=m2[0].replace(/線色[:：].*/,'').trim();
   }
   return {line,color};
+}
+
+/* 補齊舊工單 */
+async function fixOldNotes(){
+  if(!confirm('會掃描所有工單，把缺少「線材:」格式的舊資料補成新格式，確定執行？')) return;
+  const {data:all,error}=await db.from('orders').select('*');
+  if(error){alert('讀取失敗：'+error.message);return;}
+  let fixed=0,skipped=0;
+  for(const o of (all||[])){
+    let note=o.method_note||'';
+    if(note.includes('線材:')||note.includes('自備線:')) {skipped++;continue;}
+    // 舊資料：只有 線色:白 / 自備線：YONEX BG65 之類
+    const brand=o.racket_brand||'';
+    const model=o.racket_model||'';
+    const cm=note.match(/線色[:：]?\s*([^\s/|]+)/);
+    const color=cm?cm[1]:'';
+    let lineName=o.string_method&&o.string_method.includes('自備')?'':(o.is_store_string?'':'');
+    // 嘗試從 note 中找品牌字樣
+    const bm=note.match(/(VICTOR|LI-NING|GOSEN|JMGPRO|100\+|集益)([^|]*)/);
+    if(bm) lineName=bm[0].replace(/線色[:：].*/,'').trim();
+    if(!lineName&&!o.self_string){
+      // 用 sub 猜不到時，保留「店內線」
+      lineName='店內線';
+    }
+    const newParts=[`拍1:${brand} ${model} 直${o.v_tension}/橫${o.h_tension} ${o.string_method||'SZ 穿線法'}`];
+    if(o.self_string) newParts.push(`自備線:${lineName||'自備線'}`);
+    else if(lineName) newParts.push(`線材:${lineName}${color?' 線色:'+color:''}`);
+    else if(color) newParts.push(`線色:${color}`);
+    const newNote=newParts.join(' ');
+    const {error:e2}=await db.from('orders').update({method_note:newNote}).eq('id',o.id);
+    if(e2) console.warn(e2.message); else fixed++;
+  }
+  alert(`完成：已補 ${fixed} 筆、跳過 ${skipped} 筆`);
+  await loadOrders();
 }
 
 function printSlip(o,cust){
