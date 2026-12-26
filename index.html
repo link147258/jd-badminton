@@ -21,7 +21,8 @@ small,.muted{color:#94a3b8;font-size:11px}
 .i em{font-style:normal;font-size:14px;color:#ef4444;font-weight:800;display:block;margin-top:6px}
 .a{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px}
 .a em{font-style:normal;color:#ef4444;font-weight:700}
-input,select{width:100%;box-sizing:border-box;background:#273449;border:1px solid #ffffff18;color:#f1f5f9;border-radius:8px;padding:10px;font-size:15px;margin-top:6px}
+input,select,textarea{width:100%;box-sizing:border-box;background:#273449;border:1px solid #ffffff18;color:#f1f5f9;border-radius:8px;padding:10px;font-size:15px;margin-top:6px;font-family:inherit}
+textarea{resize:vertical;min-height:70px}
 label{font-size:12px;color:#94a3b8}
 .warn{background:#3b1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:10px;padding:10px;font-size:12px;margin-top:8px;display:none}
 .warn.on{display:block}
@@ -37,6 +38,8 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 .colors{display:flex;flex-wrap:wrap;gap:8px}
 .cbtn{padding:8px 12px;border-radius:999px;background:#273449;border:1.5px solid transparent;font-size:13px;cursor:pointer}
 .cbtn.sel{border-color:#f59e0b;background:#2a220f}
+.optline{display:flex;align-items:center;gap:8px;background:#1e293b;border-radius:12px;padding:12px;margin-bottom:8px;font-size:13px}
+.optline input{width:auto;margin:0;accent-color:#f59e0b}
 </style>
 </head>
 <body>
@@ -124,6 +127,16 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 <div class="a" data-n="去底膠（加透明收縮膜）" data-p="20" onclick="this.classList.toggle('sel');upd()"><span>去底膠（加透明收縮膜）</span><em>+$20</em></div>
 <div class="a" data-n="畫 LOGO 圖" data-p="50" onclick="this.classList.toggle('sel');upd()"><span>畫 LOGO 圖</span><em>+$50</em></div>
 <div class="a" data-n="加急加收" data-p="200" onclick="this.classList.toggle('sel');upd()"><span>加急加收</span><em>+$200</em></div>
+
+<div class="optline">
+  <input type="checkbox" id="cover" onchange="upd()">
+  <label for="cover" style="margin:0;color:#f1f5f9;font-size:13px">有收拍套</label>
+</div>
+
+<div class="f">
+  <label>其他備註（自行填寫）</label>
+  <textarea id="otherNote" placeholder="例如：特殊穿線要求、自備握把布、拍框有貼紙請保留..."></textarea>
+</div>
 
 <h2>5. 集點（店內線 10 送 1）</h2>
 <div class="t">目前累計：<b id="pts">0</b> / 10 次<br>・僅店內線計次，自備線與加購不算。<br>・滿 10 次下次折抵一次線材費。<br>・本次：<b id="gain">0</b> 次
@@ -244,7 +257,7 @@ function upd(){
   document.getElementById('submit').disabled=!(okStr&&okSelf&&okName&&okPhone&&okR&&okM&&document.getElementById('agree').checked&&v>0&&h>0);
 }
 
-['name','phone','line','rModel','vT','hT','note','selfB','selfM','customColor'].forEach(id=>document.getElementById(id).addEventListener('input',upd));
+['name','phone','line','rModel','vT','hT','note','selfB','selfM','customColor','otherNote'].forEach(id=>document.getElementById(id).addEventListener('input',upd));
 ['rBrand','method'].forEach(id=>document.getElementById(id).addEventListener('change',upd));
 document.getElementById('agree').addEventListener('change',upd);
 
@@ -276,6 +289,8 @@ async function submitOrder(){
   const m=document.getElementById('method').value,note=document.getElementById('note').value.trim()||null;
   const over=v>28||h>28,redeem=document.getElementById('redeem').checked;
   const color=getColor();
+  const hasCover=document.getElementById('cover').checked;
+  const otherNote=document.getElementById('otherNote').value.trim();
   const no='3D-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.floor(Math.random()*900+100);
 
   let cid=null;
@@ -291,7 +306,6 @@ async function submitOrder(){
   const selfModel=document.getElementById('selfM').value.trim();
   const chosen=addons();
 
-  // 把線材品牌型號、顏色、自備線通通寫進 method_note，讓後台與出貨單可以完整顯示
   const noteParts=[];
   if(S.self){
     noteParts.push(`自備線:${selfBrand} ${selfModel}`);
@@ -299,7 +313,9 @@ async function submitOrder(){
     noteParts.push(`線材:${S.str.b} ${S.str.m}`);
     if(color) noteParts.push(`線色:${color}`);
   }
-  if(note) noteParts.push(`備註:${note}`);
+  if(hasCover) noteParts.push(`收拍套:有`);
+  if(otherNote) noteParts.push(`其他備註:${otherNote}`);
+  if(note) noteParts.push(`穿線法備註:${note}`);
   const methodNote=noteParts.join(' / ')||null;
 
   const {error}=await db.from('orders').insert({
@@ -343,6 +359,8 @@ async function submitOrder(){
     `穿線法：${m==='其他'?'其他：'+note:m}`,
     `線材：${stringText}`,
     chosen.length?'加購：'+chosen.map(a=>`${a.n} +$${a.p}`).join('、'):'',
+    hasCover?'收拍套：有':'',
+    otherNote?'其他備註：'+otherNote:'',
     redeem?'集點：使用 10 送 1 折抵（現場核對）':'',
     `總額：$${total()}（未稅／到店付款）`,
     over?'⚠️ 超過 28 磅，需二次確認':''
@@ -351,7 +369,6 @@ async function submitOrder(){
   document.getElementById('out').textContent=lines.join('\n');
   document.getElementById('modal').classList.add('on');
 
-  // 推 LINE 通知
   if(S.user?.userId){
     try{
       await fetch('/api/notify',{
