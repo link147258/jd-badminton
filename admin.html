@@ -392,19 +392,19 @@ function renderTable(){
       addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
     }else if(o.status==='accepted'){
       addBtn(btns,'開始穿線','b2',()=>setStatus(o,'stringing'));
-      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'工單列印','bp',()=>printSlip(o,cust));
       addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
       addBtn(btns,'取消','b5',()=>setStatus(o,'cancelled'));
     }else if(o.status==='stringing'){
       addBtn(btns,'穿線完成','b3',()=>setStatus(o,'ready'));
-      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'工單列印','bp',()=>printSlip(o,cust));
       addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
     }else if(o.status==='ready'){
       addBtn(btns,'取拍完成','b4',()=>completeOrder(o));
-      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'工單列印','bp',()=>printSlip(o,cust));
       addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
     }else if(o.status==='completed'){
-      addBtn(btns,'出貨單','bp',()=>printSlip(o,cust));
+      addBtn(btns,'工單列印','bp',()=>printSlip(o,cust));
       addBtn(btns,'標籤','bl',()=>printLabel(o,cust));
     }else if(o.status==='cancelled'){
       addBtn(btns,'恢復待處理','br',()=>restoreOrder(o));
@@ -473,38 +473,48 @@ function exportCSV(){
   a.click();
 }
 
+/* ========== 穿線服務工單列印（照截圖版面） ========== */
 function printSlip(o,cust){
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>出貨單 ${o.order_no}</title>
-  <style>body{font-family:"PingFang TC",sans-serif;padding:24px;color:#111}
-  h1{font-size:20px;margin:0 0 4px}.sub{font-size:12px;color:#555}
-  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
-  td,th{border:1px solid #ccc;padding:8px}</style></head><body>
-  <h1>南部焦點羽球 JDBadminton 出貨單</h1>
-  <div class="sub">台南市新營區新進路10號｜TEL 0972-091766</div>
-  <table>
-    <tr><th>工單號</th><td>${o.order_no}</td></tr>
-    <tr><th>顧客</th><td>${cust.name||''} ${cust.phone||''}</td></tr>
-    <tr><th>球拍/內容</th><td>${o.racket_brand||''} ${o.racket_model||''}<br>${o.method_note||''}</td></tr>
-    <tr><th>金額</th><td>$${o.subtotal||0}（未稅／到店付款）</td></tr>
-  </table>
-  <script>window.onload=()=>window.print();<\/script>
-  </body></html>`;
-  const w=window.open('','_blank');w.document.write(html);w.document.close();
-}
+  const note=o.method_note||'';
+  const addons=(window.ORDER_ADDONS||[]).filter(x=>x.order_id===o.id)
+    .map(x=>{const a=ADDONS.find(a=>a.id===x.addon_id);return a?a.name:'加購項目';});
 
-function printLabel(o,cust){
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
-  <style>@page{size:40mm 30mm;margin:0}body{margin:0;font-family:sans-serif;color:#000}
-  .lbl{width:40mm;height:30mm;padding:2mm;box-sizing:border-box;font-size:7.5pt}</style></head><body>
-  <div class="lbl">
-    <div>${o.order_no}</div>
-    <div><b>${cust.name||''} ${(cust.phone||'').slice(-3)}</b></div>
-    <div>${o.racket_brand||''} ${o.racket_model||''}</div>
-    <div>直${o.v_tension}/橫${o.h_tension}磅</div>
-  </div>
-  <script>window.onload=()=>window.print();<\/script></body></html>`;
-  const w=window.open('','_blank');w.document.write(html);w.document.close();
-}
-</script>
-</body>
-</html>
+  // 解析多拍明細
+  const parts=note.split(' | ').filter(Boolean);
+  const racketParts=parts.filter(p=>/^拍\d+:/.test(p));
+  const cover=parts.find(p=>p.startsWith('收拍套:'))||'';
+  const other=parts.find(p=>p.startsWith('其他備註:'))||'';
+  const extraNote=[cover,other,addons.length?'加購：'+addons.join('、'):''].filter(Boolean).join(' / ')||'—';
+
+  const rows=racketParts.length?racketParts.map((p,i)=>{
+    const clean=p.replace(/^拍\d+:/,'').trim();
+    const m=clean.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
+    let racket='',tension='',method='',line='',color='';
+    if(m){
+      racket=m[1];
+      tension=`直${m[2]}/橫${m[3]}`;
+      const rest=m[4];
+      const sm=rest.match(/(.*?)\s+(線材:|自備線:)(.*)$/);
+      if(sm){method=sm[1].trim();line=sm[2]+sm[3];}
+      else method=rest;
+      const cm=line.match(/線色:([^\s/|]+)/);
+      if(cm)color=cm[1];
+      line=line.replace(/\s*線色:[^\s/|]+/,'').replace(/線材:/,'').trim();
+    }else{
+      racket=clean;
+    }
+    return `<tr>
+      <td>${i+1}</td>
+      <td class="left">${racket}</td>
+      <td class="left">${line||'—'}</td>
+      <td>${color||'—'}</td>
+      <td>${tension||`直${o.v_tension}/橫${o.h_tension}`}</td>
+      <td class="right">${i===0?`$${o.subtotal||0}`:''}</td>
+    </tr>`;
+  }).join(''):`<tr><td>1</td><td class="left">${o.racket_brand||''} ${o.racket_model||''}</td><td class="left">${lineDetailText(o)}</td><td>${colorText(o)}</td><td>直${o.v_tension}/橫${o.h_tension}</td><td class="right">$${o.subtotal||0}</td></tr>`;
+
+  const phone=cust.phone||'';
+  const points=POINTS[phone]||0;
+  const count=Math.max(points,0);
+  const created=o.created_at?new Date(o.created_at).toLocaleString('zh-TW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  const completeTime=o.completed_at?new Date(o.completed_at).toLocaleString('zh-TW',{month:'numeric',
