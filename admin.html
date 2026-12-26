@@ -45,7 +45,7 @@ body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
 .chip.on{background:var(--green);color:#fff;border-color:var(--green)}
 .btn-export{background:var(--green);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-left:auto}
 .table-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
-table.list{width:100%;border-collapse:collapse;min-width:1250px;font-size:12.5px}
+table.list{width:100%;border-collapse:collapse;min-width:1280px;font-size:12.5px}
 table.list th{background:#f0f5f2;color:#4a5f53;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px}
 table.list td{padding:10px 12px;border-bottom:1px solid #eef2ef;vertical-align:top}
 table.list tr:last-child td{border-bottom:none}
@@ -56,7 +56,6 @@ table.list tr:last-child td{border-bottom:none}
 .badge.stringing{background:#ede9fe;color:#5b21b6}.badge.ready{background:#dcfce7;color:#166534}
 .badge.completed{background:#e5e7eb;color:#374151}.badge.cancelled{background:#fee2e2;color:#991b1b}
 
-/* 收款狀態放大 */
 .paybadge{display:inline-block;font-size:14px;font-weight:900;padding:7px 14px;border-radius:10px;white-space:nowrap;border:0;cursor:pointer;letter-spacing:.5px}
 .paybadge.paid{background:#16a34a;color:#fff}
 .paybadge.unpaid{background:#dc2626;color:#fff}
@@ -66,7 +65,7 @@ table.list tr:last-child td{border-bottom:none}
 .actions button{border:0;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .b1{background:#3b82f6;color:#fff}.b2{background:#8b5cf6;color:#fff}.b3{background:#22c55e;color:#fff}
 .b4{background:#e5e7eb;color:#111}.b5{background:#b91c1c;color:#fff}.bp{background:#f59e0b;color:#111}
-.bl{background:#14b8a6;color:#fff}.br{background:#0ea5e9;color:#fff}
+.bl{background:#14b8a6;color:#fff}.br{background:#0ea5e9;color:#fff}.back{background:#64748b;color:#fff}
 .login{max-width:340px;margin:90px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
 .login h1{font-size:18px;margin:0 0 4px}
 .login .pw-wrap{display:flex;align-items:center;gap:8px;margin:14px 0}
@@ -335,10 +334,10 @@ function renderTable(){
     tr.innerHTML=`<td class="mono">${o.order_no||''}</td><td>${ds}</td><td><b>${cust.name||'—'}</b><div class="sub">${cust.phone||''}</div></td><td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td><td>直 ${o.v_tension} / 橫 ${o.h_tension}</td><td class="price">$${o.subtotal||0}</td><td><button class="paybadge ${paid?'paid':'unpaid'}" onclick="togglePaid('${o.id}')">${paid?'已收款':'未收款'}</button></td><td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td><td><div class="actions"></div></td>`;
     const b=tr.querySelector('.actions');
     if(o.status==='pending'){addBtn(b,'接單','b1',()=>setStatus(o,'accepted'));addBtn(b,'取消','b5',()=>setStatus(o,'cancelled'));}
-    else if(o.status==='accepted'){addBtn(b,'開始穿線','b2',()=>setStatus(o,'stringing'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));addBtn(b,'取消','b5',()=>setStatus(o,'cancelled'));}
-    else if(o.status==='stringing'){addBtn(b,'穿線完成','b3',()=>setStatus(o,'ready'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));}
-    else if(o.status==='ready'){addBtn(b,'取拍完成','b4',()=>completeOrder(o));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));}
-    else if(o.status==='completed'){addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));}
+    else if(o.status==='accepted'){addBtn(b,'開始穿線','b2',()=>setStatus(o,'stringing'));addBtn(b,'退回待處理','back',()=>setStatus(o,'pending'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));addBtn(b,'取消','b5',()=>setStatus(o,'cancelled'));}
+    else if(o.status==='stringing'){addBtn(b,'穿線完成','b3',()=>setStatus(o,'ready'));addBtn(b,'退回已接單','back',()=>setStatus(o,'accepted'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));}
+    else if(o.status==='ready'){addBtn(b,'取拍完成','b4',()=>completeOrder(o));addBtn(b,'退回穿線中','back',()=>setStatus(o,'stringing'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));}
+    else if(o.status==='completed'){addBtn(b,'退回待取拍','back',()=>setStatus(o,'ready'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));}
     else if(o.status==='cancelled'){addBtn(b,'恢復待處理','br',()=>restoreOrder(o));}
     tb.appendChild(tr);
   });
