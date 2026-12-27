@@ -561,50 +561,66 @@ function printSlip(o,cust){
 function printLabel(o,cust){
   const note=o.method_note||'';
   const parts=note.split(' | ').filter(Boolean);
-  const racketPart=parts.find(p=>/^拍\d+:/.test(p))||'';
-  const parsed=parseRacketString(racketPart);
-  let stringName=parsed.line||'';
-  let color=parsed.color||'';
-  if(!stringName){
-    const fallback=s=>{
-      const b=['VICTOR','LI-NING','GOSEN','JMGPRO','100+','集益'];
-      for(const x of b){const i=s.indexOf(x);if(i>=0)return s.slice(i).replace(/線色[:：].*/,'').trim();}
-      return '';
-    };
-    stringName=fallback(note);
-    if(!color){const cm=note.match(/線色[:：]\s*([^\s|]+)/);if(cm)color=cm[1];}
-  }
-  stringName=cleanLineName(stringName);
+  const rackets=parts.filter(p=>/^拍\d+:/.test(p));
   const paid=isPaid(o);
+  const list=rackets.length?rackets:[note];
 
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤</title>
-  <style>
-  @page{size:40mm 30mm;margin:0}
-  html,body{margin:0;padding:0;width:40mm;height:30mm;overflow:hidden}
-  body{font-family:sans-serif;color:#000}
-  .lbl{width:40mm;height:30mm;padding:1.2mm 1.5mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;line-height:1.15;overflow:hidden}
-  .no{font-size:6pt;color:#333;white-space:nowrap}
-  .cust{font-size:9pt;font-weight:900;white-space:nowrap}
-  .racket{font-size:8pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .line{font-size:7.5pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .color{font-size:7.5pt;font-weight:700;white-space:nowrap}
-  .tens{font-size:8pt;font-weight:900;white-space:nowrap}
-  .amt{font-size:8pt;font-weight:900}
-  .pay{font-size:7.5pt;font-weight:900;margin-top:0.4mm;padding:0.4mm 1.4mm;border:0.4mm solid #000;white-space:nowrap}
-  .pay.paid{background:#000;color:#fff}
-  .pay.unpaid{background:#fff;color:#000}
-  </style></head><body>
-  <div class="lbl">
-    <div class="no">${o.order_no}</div>
-    <div class="cust">${cust.name||''} ${(cust.phone||'').slice(-3)}</div>
-    <div class="racket">${o.racket_brand||''} ${o.racket_model||''}</div>
-    <div class="line">${stringName||'—'}</div>
-    <div class="color">顏色：${color||'—'}</div>
-    <div class="tens">直${o.v_tension}/橫${o.h_tension}磅　<span class="amt">$${o.subtotal||0}</span></div>
-    <div class="pay ${paid?'paid':'unpaid'}">${paid?'已收款':'未收款'}</div>
-  </div>
-  <script>window.onload=()=>window.print();<\/script></body></html>`;
-  const w=window.open('','_blank');w.document.write(html);w.document.close();
+  list.forEach((part,idx)=>{
+    const c=part.replace(/^拍\d+:/,'').trim();
+    let racketName=`${o.racket_brand||''} ${o.racket_model||''}`;
+    let tension=`直${o.v_tension}/橫${o.h_tension}`;
+    let lineName='',color='',price=0;
+
+    const m=c.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
+    if(m){
+      racketName=m[1].trim();
+      tension=`直${m[2]}/橫${m[3]}`;
+      const parsed=parseRacketString(m[4]);
+      lineName=parsed.line||'';
+      color=parsed.color||'';
+      price=parsed.price||0;
+    }else{
+      const parsed=parseRacketString(c);
+      lineName=parsed.line||'';
+      color=parsed.color||'';
+      price=parsed.price||0;
+    }
+    if(!lineName) lineName=parseLineDetail(o);
+    lineName=cleanLineName(lineName);
+    const amt=price||(idx===0?(o.subtotal||0):0);
+
+    const html=`<!doctype html><html><head><meta charset="utf-8"><title>標籤 ${o.order_no} (${idx+1}/${list.length})</title>
+    <style>
+    @page{size:40mm 30mm;margin:0}
+    html,body{margin:0;padding:0;width:40mm;height:30mm;overflow:hidden}
+    body{font-family:sans-serif;color:#000}
+    .lbl{width:40mm;height:30mm;padding:1.2mm 1.5mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;line-height:1.15;overflow:hidden}
+    .no{font-size:6pt;color:#333;white-space:nowrap}
+    .cust{font-size:9pt;font-weight:900;white-space:nowrap}
+    .racket{font-size:8pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .line{font-size:7.5pt;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .color{font-size:7.5pt;font-weight:700;white-space:nowrap}
+    .tens{font-size:8pt;font-weight:900;white-space:nowrap}
+    .amt{font-size:8pt;font-weight:900}
+    .pay{font-size:7.5pt;font-weight:900;margin-top:0.4mm;padding:0.4mm 1.4mm;border:0.4mm solid #000;white-space:nowrap}
+    .pay.paid{background:#000;color:#fff}
+    .pay.unpaid{background:#fff;color:#000}
+    </style></head><body>
+    <div class="lbl">
+      <div class="no">${o.order_no}${list.length>1?` (${idx+1}/${list.length})`:''}</div>
+      <div class="cust">${cust.name||''} ${(cust.phone||'').slice(-3)}</div>
+      <div class="racket">${racketName}</div>
+      <div class="line">${lineName||'—'}</div>
+      <div class="color">顏色：${color||'—'}</div>
+      <div class="tens">${tension}磅　<span class="amt">${amt?`$${amt}`:''}</span></div>
+      <div class="pay ${paid?'paid':'unpaid'}">${paid?'已收款':'未收款'}</div>
+    </div>
+    <script>window.onload=()=>{setTimeout(()=>window.print(),100);}<\/script></body></html>`;
+
+    const w=window.open('','_blank');
+    w.document.write(html);
+    w.document.close();
+  });
 }
 </script>
 </body>
