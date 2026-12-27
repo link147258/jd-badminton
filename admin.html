@@ -431,30 +431,6 @@ function parseAddonsText(o){
     return {name,price};
   }).filter(x=>x.name);
 }
-function racketPriceFromNote(rest){
-  let total=0;
-  const sm=rest.match(/自備線[:：]/);
-  if(sm) total+=200;
-  else{
-    const lm=rest.match(/線材[:：]\s*([^線]+)/);
-    if(lm){
-      const s=lm[1];
-      const all=window.STRINGS||[];
-      for(const k in (window.STRINGS||{})){
-        const [b,m]=k.split('|');
-        if(s.includes(m)){total+=(window.STRINGS[k].p||0);break;}
-      }
-    }
-  }
-  const am=rest.match(/加購[:：]\s*(.+)$/);
-  if(am){
-    am[1].split('、').forEach(x=>{
-      const pm=x.match(/\+?\$(\d+)/);
-      if(pm) total+=+pm[1];
-    });
-  }
-  return total;
-}
 
 async function fixOldNotes(){
   if(!confirm('會掃描所有工單，把缺少「線材:」格式的舊資料補成新格式，確定執行？')) return;
@@ -506,9 +482,8 @@ function printSlip(o,cust){
       if(!m)return `<tr><td>${i+1}</td><td class="l">${c}</td><td class="l">—</td><td>—</td><td>—</td><td class="r">—</td></tr>`;
       const rest=m[4];
       const parsed=parseRacketString(rest);
-      const price=parsed.price||rack=parsed.price||0;
       const adRow=parsed.addons?`<tr><td></td><td class="l" colspan="4">加購：${parsed.addons}</td><td class="r"></td></tr>`:'';
-      return `<tr><td>${i+1}</td><td class="l">${m[1]}</td><td class="l">${parsed.line||'—'}</td><td>${parsed.color||'—'}</td><td>直${m[2]}/橫${m[3]}</td><td class="r">${price?`$${price}`:'—'}</td></tr>${adRow}`;
+      return `<tr><td>${i+1}</td><td class="l">${m[1]}</td><td class="l">${parsed.line||'—'}</td><td>${parsed.color||'—'}</td><td>直${m[2]}/橫${m[3]}</td><td class="r">${parsed.price?`$${parsed.price}`:'—'}</td></tr>${adRow}`;
     }).join('');
   }else{
     const parsed=parseRacketString(note);
@@ -615,7 +590,6 @@ function printLabel(o,cust){
     if(!lineName) lineName=parseLineDetail(o);
     lineName=cleanLineName(lineName);
     const amt=price||(idx===0?(o.subtotal||0):0);
-
     const adLine=addons?`<div class="addons">加購：${addons}</div>`:'';
 
     return `<div class="lbl">
