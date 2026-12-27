@@ -597,12 +597,24 @@ function printLabel(o,cust){
   const paid=isPaid(o);
   const list=rackets.length?rackets:[note];
 
+  const shortBrand=(name)=>{
+    let s=(name||'').trim();
+    const map=[
+      ['VICTOR 勝利','VICTOR'],['VICTOR勝利','VICTOR'],
+      ['LI-NING 李寧','LI-NING'],['LI-NING李寧','LI-NING'],
+      ['GOSEN 高神','GOSEN'],['GOSEN高神','GOSEN'],
+      ['JMGPRO 擊破','JMGPRO'],['JMGPRO擊破','JMGPRO'],
+      ['100+ 百加','100+'],['100+百加','100+']
+    ];
+    for(const [k,v] of map){if(s.startsWith(k))return s.replace(k,v);}
+    return s;
+  };
+
   const labels=list.map((part,idx)=>{
     const c=part.replace(/^拍\d+:/,'').trim();
     let racketName=`${o.racket_brand||''} ${o.racket_model||''}`;
     let tension=`直${o.v_tension}/橫${o.h_tension}`;
     let lineName='',color='',price=0,addonsText='';
-
     const m=c.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
     if(m){
       racketName=m[1].trim();
@@ -620,7 +632,7 @@ function printLabel(o,cust){
       addonsText=parsed.addons||'';
     }
     if(!lineName) lineName=parseLineDetail(o);
-    lineName=cleanLineName(lineName);
+    lineName=shortBrand(cleanLineName(lineName));
     const addons=parseAddonList(addonsText);
     const addTotal=addons.reduce((s,a)=>s+a.price,0);
     const basePrice=price||0;
