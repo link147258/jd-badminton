@@ -103,6 +103,15 @@ const db=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
 const LABEL={pending:'待處理',accepted:'已接單',stringing:'穿線中',ready:'待取拍',completed:'已完成',cancelled:'已取消'};
 let ORDERS=[],ADDONS=[],POINTS={},CUST_MAP={},FILTER_STATUS='all';
 
+const STRING_PRICE={
+  'VBS-61':380,'VBS-63':350,'VBS-66N':330,'VBS-69N':330,
+  'No. 1':330,'N65':330,'L67':280,
+  'RYZONIC58':360,'RYZONIC65':330,
+  'X58':280,'X65':280,'P68':230,'X69':280,
+  'ZS-T9':275,'ZS-T7':230,'ZS-T6':210,'ZS-T3':190,
+  'PA-2055':200
+};
+
 function togglePw(){
   const i=document.getElementById('pw'),b=document.getElementById('eyeBtn');
   if(i.type==='password'){i.type='text';b.textContent='隱藏';}
@@ -398,6 +407,13 @@ function exportCSV(){
 function cleanLineName(s){
   return (s||'').replace(/／/g,'/').replace(/\s*\/\s*$/,'').replace(/\/\s*$/,'').trim();
 }
+function priceFromName(line){
+  if(!line) return 0;
+  for(const k in STRING_PRICE){
+    if(line.includes(k)) return STRING_PRICE[k];
+  }
+  return 0;
+}
 function parseRacketString(part){
   const s=(part||'').replace(/\s+/g,' ');
   let line='',color='',price=0,addons='';
@@ -418,7 +434,9 @@ function parseRacketString(part){
   }
   if(!color){const cm2=s.match(/線色[:：]\s*([^\s|]+)/);if(cm2)color=cm2[1].trim();}
   if(!addons){const am2=s.match(/加購[:：]\s*(.+)$/);if(am2)addons=am2[1].trim();}
-  return {line:cleanLineName(line),color,price,self:false,addons};
+  line=cleanLineName(line);
+  if(!price) price=priceFromName(line);
+  return {line,color,price,self:false,addons};
 }
 function parseAddonsText(o){
   const note=o.method_note||'';
