@@ -438,11 +438,10 @@ function parseRacketString(part){
   if(!price) price=priceFromName(line);
   return {line,color,price,self:false,addons};
 }
-function parseAddonsText(o){
-  const note=o.method_note||'';
-  const m=note.match(/加購[:：]\s*([^|]+)/);
-  if(!m) return [];
-  return m[1].split('、').map(s=>{
+
+function parseAddonList(text){
+  if(!text) return [];
+  return text.split('、').map(s=>{
     const pm=s.match(/\+?\$(\d+)/);
     const price=pm?+pm[1]:0;
     const name=s.replace(/\+?\$\d+/,'').trim();
@@ -481,7 +480,6 @@ function printSlip(o,cust){
   const parts=note.split(' | ').filter(Boolean);
   const rackets=parts.filter(p=>/^拍\d+:/.test(p));
   const otherParts=parts.filter(p=>!/^拍\d+:/.test(p)&&!/^收款:/.test(p));
-  const addonList=parseAddonsText(o);
   const other=otherParts.filter(p=>!/^加購[:：]/.test(p)).join(' / ');
   const paid=isPaid(o);
   const phone=cust.phone||'';
@@ -492,25 +490,41 @@ function printSlip(o,cust){
   const done=o.completed_at?new Date(o.completed_at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
   const statusText=LABEL[o.status]||o.status||'';
 
-  let rows='';
-  if(rackets.length){
-    rows=rackets.map((p,i)=>{
-      const c=p.replace(/^拍\d+:/,'').trim();
-      const m=c.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
-      if(!m)return `<tr><td>${i+1}</td><td class="l">${c}</td><td class="l">—</td><td>—</td><td>—</td><td class="r">—</td></tr>`;
-      const rest=m[4];
-      const parsed=parseRacketString(rest);
-      const adRow=parsed.addons?`<tr><td></td><td class="l" colspan="4">加購：${parsed.addons}</td><td class="r"></td></tr>`:'';
-      return `<tr><td>${i+1}</td><td class="l">${m[1]}</td><td class="l">${parsed.line||'—'}</td><td>${parsed.color||'—'}</td><td>直${m[2]}/橫${m[3]}</td><td class="r">${parsed.price?`$${parsed.price}`:'—'}</td></tr>${adRow}`;
-    }).join('');
-  }else{
-    const parsed=parseRacketString(note);
-    rows=`<tr><td>1</td><td class="l">${o.racket_brand||''} ${o.racket_model||''}</td><td class="l">${parsed.line||'—'}</td><td>${parsed.color||'—'}</td><td>直${o.v_tension}/橫${o.h_tension}</td><td class="r">$${parsed.price||o.subtotal||0}</td></tr>`;
-  }
-
-  const addonRows=addonList.length
-    ? addonList.map(a=>`<tr><td class="l" colspan="5">加購：${a.name}</td><td class="r">$${a.price}</td></tr>`).join('')
-    : '';
+  let blocks='';
+  const source=rackets.length?rackets:[note];
+  source.forEach((part,idx)=>{
+    const c=part.replace(/^拍\d+:/,'').trim();
+    let racketName=`${o.racket_brand||''} ${o.racket_model||''}`;
+    let tension=`直${o.v_tension}/橫${o.h_tension}`;
+    let lineName='',color='',price=0,addonsText='';
+    const m=c.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
+    if(m){
+      racketName=m[1].trim();
+      tension=`直${m[2]}/橫${m[3]}`;
+      const parsed=parseRacketString(m[4]);
+      lineName=parsed.line||'';
+      color=parsed.color||'';
+      price=parsed.price||0;
+      addonsText=parsed.addons||'';
+    }else{
+      const parsed=parseRacketString(c);
+      lineName=parsed.line||'';
+      color=parsed.color||'';
+      price=parsed.price||0;
+      addonsText=parsed.addons||'';
+    }
+    const addons=parseAddonList(addonsText);
+    const sub=price+addons.reduce((s,a)=>s+a.price,0);
+    const addRows=addons.length?addons.map(a=>`<div class="arow"><span>加購：${a.name}</span><span>$${a.price}</span></div>`).join(''):'';
+    blocks+=`
+      <div class="rblock">
+        <div class="rhead">第 ${idx+1} 支球拍</div>
+        <div class="rrow"><span>球拍：${racketName}</span><span>${tension} 磅</span></div>
+        <div class="rrow"><span>線種：${lineName||'—'}</span><span>顏色：${color||'—'}</span><span>$${price||0}</span></div>
+        ${addRows}
+        <div class="rsub"><span>小計</span><span>$${sub}</span></div>
+      </div>`;
+  });
 
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>穿線服務工單 ${o.order_no}</title>
   <style>
@@ -528,11 +542,12 @@ function printSlip(o,cust){
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
   .box{border:1px solid #d6dee5;border-radius:10px;padding:10px 12px}
   .row{display:flex;gap:8px;font-size:12.5px;padding:3px 0}.k{width:66px;color:#666}.v{font-weight:600}
-  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
-  th,td{border:1px solid #cfd8e0;padding:9px 8px;text-align:center}
-  th{background:#eef3f6;color:#2f4f43}
-  td.l{text-align:left}td.r{text-align:right}
-  .total{display:flex;justify-content:flex-end;gap:10px;margin:12px 0;font-size:22px;font-weight:900;color:#1b5e42}
+  .rblock{border:1px solid #d6dee5;border-radius:10px;padding:10px 12px;margin:10px 0}
+  .rhead{font-size:13px;font-weight:900;margin-bottom:6px;color:#1b5e42}
+  .rrow{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0;flex-wrap:wrap}
+  .arow{display:flex;justify-content:space-between;font-size:11.5px;color:#444;padding:2px 0 2px 12px}
+  .rsub{display:flex;justify-content:space-between;border-top:1px dashed #b8c4cc;margin-top:6px;padding-top:6px;font-weight:800;font-size:13px;color:#1b5e42}
+  .total{display:flex;justify-content:flex-end;gap:10px;margin:14px 0;font-size:24px;font-weight:900;color:#1b5e42}
   .terms{font-size:11px;color:#444;line-height:1.8;border-top:1px dashed #9aa7b2;padding-top:10px;margin-top:10px}
   .sign{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:30px;font-size:12px}
   .sign .col{border-bottom:1px solid #333;padding-bottom:26px;position:relative}
@@ -551,12 +566,12 @@ function printSlip(o,cust){
         <div class="row"><div class="k">取件時間</div><div class="v">${done}</div></div>
       </div>
       <div class="box">
-        <div class="row"><div class="k">支數</div><div class="v">${rackets.length||1} 支</div></div>
+        <div class="row"><div class="k">支數</div><div class="v">${source.length} 支</div></div>
         <div class="row"><div class="k">集點</div><div class="v">累計 ${pts} 支（進度 ${progress}/10）</div></div>
         <div class="row"><div class="k">備註</div><div class="v">${other||'—'}</div></div>
       </div>
     </div>
-    <table><thead><tr><th style="width:56px">支次</th><th>球拍型號</th><th>線種</th><th style="width:70px">顏色</th><th style="width:96px">磅數</th><th style="width:90px">金額</th></tr></thead><tbody>${rows}${addonRows}</tbody></table>
+    ${blocks}
     <div class="total"><div>合計</div><div>$${o.subtotal||0}</div></div>
     <div class="terms">
       · 球拍超出標定磅數、質量差、明顯損傷、拍釘損壞，或在正常穿線中損壞的球拍，球拍和球線損壞風險顧客自負，費用照常收取。<br>
