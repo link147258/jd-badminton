@@ -45,6 +45,9 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 .racket-head b{font-size:14px;color:#f59e0b}
 .del-btn{background:#7f1d1d;color:#fecaca;border:0;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;width:auto;flex:none;cursor:pointer}
 .add-racket{background:#273449;color:#f1f5f9;border:1px dashed #f59e0b;width:100%;padding:12px;margin-bottom:12px;cursor:pointer;flex:none}
+.addon-mini{display:flex;justify-content:space-between;background:#273449;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px;border:1.5px solid transparent;cursor:pointer}
+.addon-mini.sel{border-color:#f59e0b;background:#2a220f}
+.logo-wrap{display:none;margin-top:6px}
 </style>
 </head>
 <body>
@@ -62,13 +65,7 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 <button class="add-racket" id="addRacketBtn" onclick="addRacket()">＋ 新增一支球拍</button>
 <div class="warn" id="warn">⚠️ 有球拍磅數超過 28 磅，需店家二次確認，球拍與球線損壞風險自負，費用照常收取。</div>
 
-<h2>3. 其他服務（整張單共用）</h2>
-<div class="a" data-n="球拍拍釘全更換" data-p="200" onclick="this.classList.toggle('sel');upd()"><span>球拍拍釘全更換</span><em>+$200</em></div>
-<div class="a" data-n="球拍加厚拍釘全更換" data-p="400" onclick="this.classList.toggle('sel');upd()"><span>球拍加厚拍釘全更換</span><em>+$400</em></div>
-<div class="a" data-n="去底膠（加透明收縮膜）" data-p="20" onclick="this.classList.toggle('sel');upd()"><span>去底膠（加透明收縮膜）</span><em>+$20</em></div>
-<div class="a" data-n="畫 LOGO 圖" data-p="50" onclick="this.classList.toggle('sel');upd()"><span>畫 LOGO 圖</span><em>+$50</em></div>
-<div class="a" data-n="加急加收" data-p="200" onclick="this.classList.toggle('sel');upd()"><span>加急加收</span><em>+$200</em></div>
-
+<h2>3. 其他共用項目</h2>
 <div class="optline">
   <input type="checkbox" id="cover" onchange="upd()">
   <label for="cover" style="margin:0;color:#f1f5f9;font-size:13px">有收拍套</label>
@@ -127,6 +124,7 @@ const STRINGS={
   '集益|PA-2055':{g:'0.68',p:200,c:['白色','黑色','紅色','粉紅色','橙色','深藍','螢光黃']}
 };
 const BRANDS=['YONEX','VICTOR 勝利','LI-NING 李寧','MIZUNO 美津濃','GOSEN 高神','KAWASAKI','KUMPOO 薰風','FLEET','JMGPRO 擊破','其他'];
+const LOGOS=['Yonex圖','Victor圖','JMGPRO圖','LI-NING圖','林丹圖','其他（自行填寫）'];
 
 function addRacket(){
   const wrap=document.getElementById('rackets');
@@ -161,6 +159,21 @@ function addRacket(){
       </select>
     </div>
     <div class="strFields" style="display:none"></div>
+    <div class="f">
+      <label>本拍加購</label>
+      <div class="addon-mini" data-n="球拍拍釘全更換" data-p="200" onclick="this.classList.toggle('sel');upd()"><span>球拍拍釘全更換</span><span>+$200</span></div>
+      <div class="addon-mini" data-n="球拍加厚拍釘全更換" data-p="400" onclick="this.classList.toggle('sel');upd()"><span>球拍加厚拍釘全更換</span><span>+$400</span></div>
+      <div class="addon-mini" data-n="去底膠（加透明收縮膜）" data-p="20" onclick="this.classList.toggle('sel');upd()"><span>去底膠（加透明收縮膜）</span><span>+$20</span></div>
+      <div class="addon-mini" data-n="畫 LOGO 圖" data-p="50" onclick="toggleLogo(this)"><span>畫 LOGO 圖</span><span>+$50</span></div>
+      <div class="logo-wrap">
+        <label>LOGO 圖案（必選）</label>
+        <select class="logoPick" onchange="upd()">
+          ${LOGOS.map(l=>`<option value="${l}">${l}</option>`).join('')}
+        </select>
+        <input class="logoOther" placeholder="請輸入自訂圖案" style="display:none" oninput="upd()">
+      </div>
+      <div class="addon-mini" data-n="加急加收" data-p="200" onclick="this.classList.toggle('sel');upd()"><span>加急加收</span><span>+$200</span></div>
+    </div>
   `;
   wrap.appendChild(card);
   renumber();
@@ -179,6 +192,14 @@ function renumber(){
     const del=c.querySelector('.del-btn');
     if(i===0&&del)del.remove();
   });
+}
+
+function toggleLogo(el){
+  el.classList.toggle('sel');
+  const card=el.closest('.racket-card');
+  const wrap=card.querySelector('.logo-wrap');
+  wrap.style.display=el.classList.contains('sel')?'block':'none';
+  upd();
 }
 
 function onStringChange(sel){
@@ -247,22 +268,32 @@ function getRacketData(card){
     string={b,m,g:info.g,p:info.p};
     color=card.dataset.color==='__custom__'?card.querySelector('.customColor').value.trim():(card.dataset.color||'');
   }
-  return {brand,model,v,h,method,note,string,self,selfBrand,selfModel,color};
+  const addons=[];
+  card.querySelectorAll('.addon-mini.sel').forEach(el=>{
+    const n=el.dataset.n,p=+el.dataset.p;
+    if(n==='畫 LOGO 圖'){
+      const lp=card.querySelector('.logoPick').value;
+      const lo=card.querySelector('.logoOther').value.trim();
+      const logoName=lp==='其他（自行填寫）'?(lo||'自訂'):lp;
+      addons.push({n:`畫 LOGO 圖：${logoName}`,p});
+    }else{
+      addons.push({n,p});
+    }
+  });
+  return {brand,model,v,h,method,note,string,self,selfBrand,selfModel,color,addons};
 }
 
 function allRackets(){
   return [...document.querySelectorAll('#rackets .racket-card')].map(getRacketData);
 }
 
-function addons(){const a=[];document.querySelectorAll('.a.sel[data-n]').forEach(e=>a.push({n:e.dataset.n,p:+e.dataset.p}));return a;}
-
 function total(){
   let t=0;
   allRackets().forEach(r=>{
     if(r.self)t+=200;
     else if(r.string)t+=r.string.p;
+    r.addons.forEach(a=>t+=a.p);
   });
-  addons().forEach(a=>t+=a.p);
   const redeem=document.getElementById('redeem');
   if(redeem&&redeem.checked){
     const firstStore=allRackets().find(r=>r.string&&!r.self);
@@ -287,6 +318,11 @@ function upd(){
   document.querySelectorAll('.racket-card').forEach(card=>{
     const m=card.querySelector('.method').value;
     card.querySelector('.methodNoteWrap').style.display=m==='其他'?'block':'none';
+    const lp=card.querySelector('.logoPick');
+    if(lp){
+      const lo=card.querySelector('.logoOther');
+      if(lo)lo.style.display=lp.value==='其他（自行填寫）'?'block':'none';
+    }
   });
 
   const okR=rs.length>0&&rs.every(r=>{
@@ -343,7 +379,6 @@ async function submitOrder(){
   const hasCover=document.getElementById('cover').checked;
   const otherNote=document.getElementById('otherNote').value.trim();
   const redeem=document.getElementById('redeem').checked;
-  const chosen=addons();
   const no='3D-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.floor(Math.random()*900+100);
   const over=rs.some(r=>r.v>28||r.h>28);
   const anySelf=rs.some(r=>r.self);
@@ -366,9 +401,9 @@ async function submitOrder(){
     if(r.method==='其他'&&r.note)part+=`(${r.note})`;
     if(r.self){part+=` 自備線:${r.selfBrand} ${r.selfModel}`;}
     else{part+=` 線材:${r.string.b} ${r.string.m} 線色:${r.color}`;}
+    if(r.addons.length) part+=` 加購:${r.addons.map(a=>`${a.n} +$${a.p}`).join('、')}`;
     noteParts.push(part);
   });
-  if(chosen.length) noteParts.push('加購:'+chosen.map(a=>`${a.n} +$${a.p}`).join('、'));
   if(hasCover) noteParts.push('收拍套:有');
   if(otherNote) noteParts.push('其他備註:'+otherNote);
 
@@ -381,12 +416,17 @@ async function submitOrder(){
   });
   if(error){alert('送出失敗：'+error.message);btn.disabled=false;btn.textContent='送出預約';return;}
 
-  if(chosen.length){
+  const allAddons=rs.flatMap(r=>r.addons);
+  if(allAddons.length){
     const {data:o}=await db.from('orders').select('id').eq('order_no',no).maybeSingle();
     if(o?.id){
-      const {data:allAddons}=await db.from('addons').select('id,name').eq('active',true);
-      const map={};(allAddons||[]).forEach(a=>map[a.name]=a.id);
-      const rows=chosen.filter(a=>map[a.n]).map(a=>({order_id:o.id,addon_id:map[a.n],price_snapshot:a.p}));
+      const {data:adList}=await db.from('addons').select('id,name').eq('active',true);
+      const map={};(adList||[]).forEach(a=>map[a.name]=a.id);
+      const rows=[];
+      allAddons.forEach(a=>{
+        const baseName=a.n.split('：')[0];
+        if(map[baseName]) rows.push({order_id:o.id,addon_id:map[baseName],price_snapshot:a.p});
+      });
       if(rows.length) await db.from('order_addons').insert(rows);
     }
   }
@@ -399,9 +439,9 @@ async function submitOrder(){
     `LINE：${line||'未填'}`,
     ...rs.map((r,i)=>{
       const str=r.self?`自備線 ${r.selfBrand} ${r.selfModel}（$200）`:`${r.string.b} ${r.string.m} ${r.string.g}mm $${r.string.p}（${r.color}）`;
-      return `第${i+1}拍：${r.brand} ${r.model}｜直${r.v}/橫${r.h}｜${r.method}｜${str}`;
+      const ad=r.addons.length?'｜加購：'+r.addons.map(a=>`${a.n}+$${a.p}`).join('、'):'';
+      return `第${i+1}拍：${r.brand} ${r.model}｜直${r.v}/橫${r.h}｜${r.method}｜${str}${ad}`;
     }),
-    chosen.length?'加購：'+chosen.map(a=>`${a.n} +$${a.p}`).join('、'):'',
     hasCover?'收拍套：有':'',
     otherNote?'其他備註：'+otherNote:'',
     redeem?'集點：使用 10 送 1 折抵（現場核對）':'',
