@@ -17,6 +17,7 @@ body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;
 .header h1{font-size:18px;margin:0}.header small{opacity:.85;font-size:11px;display:block;margin-top:2px}
 .header button{background:#fff;color:var(--green);border:0;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}
 .header .fix{background:#f59e0b;color:#111}
+.header .sync{background:#0ea5e9;color:#fff}
 .stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:10px}
 @media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 .stat-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -90,6 +91,7 @@ table.list tr:last-child td{border-bottom:none}
   <div class="header">
     <div><h1>穿線訂單後台</h1><small>南部焦點羽球</small></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="sync" onclick="syncLedger()">從工單補點流水</button>
       <button class="fix" onclick="fixOldNotes()">補齊舊工單線材</button>
       <button onclick="loadOrders()">重新整理</button>
       <button onclick="logout()" style="background:#b91c1c;color:#fff">登出</button>
@@ -301,22 +303,19 @@ function printReport(){
   const w=window.open('','_blank');w.document.write(html);w.document.close();
 }
 function renderMembers(){
-  const valid=ORDERS.filter(o=>o.status!=='cancelled');
-  const map={};
-  valid.forEach(o=>{
-    const c=CUST_MAP[o.customer_id]||{},phone=c.phone||'—';
-    if(!map[phone])map[phone]={name:c.name||'—',phone,count:0,last:o.created_at};
-    if(o.is_store_string&&!o.redeem_point)map[phone].count+=racketCount(o);
-    if(new Date(o.created_at)>new Date(map[phone].last))map[phone].last=o.created_at;
+  // 方案 A：改為以 point_ledger / customer_points 為準
+  const arr=Object.entries(POINTS).map(([phone,count])=>{
+    const c=Object.values(CUST_MAP).find(x=>x.phone===phone)||{};
+    const lastOrder=ORDERS.filter(o=>o.customer_id===c.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+    return {name:c.name||'—',phone,count:count||0,last:lastOrder?lastOrder.created_at:null};
   });
-  const arr=Object.values(map);
   memberCount.textContent=`共 ${arr.length} 位客人`;
   memberSub.textContent=arr.some(a=>a.count>=10)?'目前有人有可用的免費次數':'目前沒有人有可用的免費次數';
   if(!arr.length){memberList.innerHTML='<div class="card-sub">尚無顧客集點資料</div>';return;}
   memberList.innerHTML=arr.map(a=>{
     const p=Math.min(a.count,10),free=Math.floor(a.count/10);
     const rem=free>0?`可用 ${free} 次`:`再 ${10-(a.count%10)} 支`;
-    const d=new Date(a.last),ds=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+    const ds=a.last?(()=>{const d=new Date(a.last);return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;})():'—';
     return `<div class="member-row"><div><div class="member-name">${a.name}</div><div class="member-phone">${a.phone}</div></div><div><b>${a.count}</b> 支</div><div><div class="progress"><div class="in" style="width:${p*10}%"></div></div><div class="member-phone" style="margin-top:3px">${p}/10</div></div><div><span class="free-tag ${free>0?'ready':''}">${rem}</span></div><div class="member-phone">最後下單 ${ds}</div></div>`;
   }).join('');
 }
@@ -409,9 +408,7 @@ function cleanLineName(s){
 }
 function priceFromName(line){
   if(!line) return 0;
-  for(const k in STRING_PRICE){
-    if(line.includes(k)) return STRING_PRICE[k];
-  }
+  for(const k in STRING_PRICE){if(line.includes(k)) return STRING_PRICE[k];}
   return 0;
 }
 function parseRacketString(part){
@@ -461,6 +458,29 @@ async function fetchCurrentPoints(o,cust){
     }
   }catch(e){}
   return POINTS[(cust&&cust.phone)||'']||0;
+}
+
+async function syncLedger(){
+  if(!confirm('會把所有已完成、店內線、未折抵的工單，補寫入 point_ledger 流水，確定執行？')) return;
+  const {data:orders}=await db.from('orders').select('*');
+  const {data:led}=await db.from('point_ledger').select('order_id,type,delta');
+  const doneIds=new Set((led||[]).filter(x=>x.type==='earn').map(x=>x.order_id));
+  let added=0;
+  for(const o of (orders||[])){
+    if(o.status!=='completed') continue;
+    if(!o.is_store_string) continue;
+    if(o.redeem_point) continue;
+    if(doneIds.has(o.id)) continue;
+    const cust=CUST_MAP[o.customer_id]||{};
+    const cur=POINTS[cust.phone]||0;
+    const delta=racketCount(o);
+    const bal=Math.max(cur+delta,0);
+    await db.from('point_ledger').insert({customer_id:o.customer_id,order_id:o.id,type:'earn',delta,balance_after:bal,confirmed_by:'admin_sync'});
+    POINTS[cust.phone]=bal;
+    added++;
+  }
+  alert(`完成：補寫 ${added} 筆集點流水`);
+  await loadOrders();
 }
 
 async function fixOldNotes(){
@@ -513,19 +533,12 @@ async function printSlip(o,cust){
     let lineName='',color='',price=0,addonsText='';
     const m=c.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
     if(m){
-      racketName=m[1].trim();
-      tension=`直${m[2]}/橫${m[3]}`;
+      racketName=m[1].trim();tension=`直${m[2]}/橫${m[3]}`;
       const parsed=parseRacketString(m[4]);
-      lineName=parsed.line||'';
-      color=parsed.color||'';
-      price=parsed.price||0;
-      addonsText=parsed.addons||'';
+      lineName=parsed.line||'';color=parsed.color||'';price=parsed.price||0;addonsText=parsed.addons||'';
     }else{
       const parsed=parseRacketString(c);
-      lineName=parsed.line||'';
-      color=parsed.color||'';
-      price=parsed.price||0;
-      addonsText=parsed.addons||'';
+      lineName=parsed.line||'';color=parsed.color||'';price=parsed.price||0;addonsText=parsed.addons||'';
     }
     const addons=parseAddonList(addonsText);
     const sub=price+addons.reduce((s,a)=>s+a.price,0);
@@ -632,19 +645,12 @@ function printLabel(o,cust){
     let lineName='',color='',price=0,addonsText='';
     const m=c.match(/^(.+?)\s+直(\d+(?:\.\d+)?)\/橫(\d+(?:\.\d+)?)\s+(.*)$/);
     if(m){
-      racketName=m[1].trim();
-      tension=`直${m[2]}/橫${m[3]}`;
+      racketName=m[1].trim();tension=`直${m[2]}/橫${m[3]}`;
       const parsed=parseRacketString(m[4]);
-      lineName=parsed.line||'';
-      color=parsed.color||'';
-      price=parsed.price||0;
-      addonsText=parsed.addons||'';
+      lineName=parsed.line||'';color=parsed.color||'';price=parsed.price||0;addonsText=parsed.addons||'';
     }else{
       const parsed=parseRacketString(c);
-      lineName=parsed.line||'';
-      color=parsed.color||'';
-      price=parsed.price||0;
-      addonsText=parsed.addons||'';
+      lineName=parsed.line||'';color=parsed.color||'';price=parsed.price||0;addonsText=parsed.addons||'';
     }
     if(!lineName) lineName=parseLineDetail(o);
     lineName=shortBrand(cleanLineName(lineName));
