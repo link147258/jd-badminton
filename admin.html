@@ -303,7 +303,6 @@ function printReport(){
   const w=window.open('','_blank');w.document.write(html);w.document.close();
 }
 function renderMembers(){
-  // 方案 A：改為以 point_ledger / customer_points 為準
   const arr=Object.entries(POINTS).map(([phone,count])=>{
     const c=Object.values(CUST_MAP).find(x=>x.phone===phone)||{};
     const lastOrder=ORDERS.filter(o=>o.customer_id===c.id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
@@ -377,20 +376,36 @@ async function setStatus(o,status){
   if(error){alert('更新失敗：'+error.message);return;}
   await loadOrders();
 }
+
 async function completeOrder(o){
-  if(!confirm('確認顧客已取拍？會寫入集點。'))return;
+  if(!confirm('確認顧客已取拍？會寫入集點（同一工單只寫一次）。')) return;
   const {error}=await db.from('orders').update({status:'completed',completed_at:new Date().toISOString()}).eq('id',o.id);
   if(error){alert('更新失敗：'+error.message);return;}
+
   const cust=CUST_MAP[o.customer_id]||{},phone=cust.phone||'',cur=POINTS[phone]||0;
   let delta=0,type='';
   if(o.redeem_point){delta=-10;type='redeem';}
   else if(o.is_store_string){delta=racketCount(o);type='earn';}
+
   if(delta!==0){
-    const bal=Math.max(cur+delta,0);
-    await db.from('point_ledger').insert({customer_id:o.customer_id,order_id:o.id,type,delta,balance_after:bal,confirmed_by:'admin'});
+    const {data:exist,error:qe}=await db.from('point_ledger').select('id').eq('order_id',o.id).limit(1);
+    if(qe){alert('查詢集點失敗：'+qe.message);return;}
+    if(!(exist&&exist.length)){
+      const bal=Math.max(cur+delta,0);
+      const {error:e2}=await db.from('point_ledger').insert({
+        customer_id:o.customer_id,
+        order_id:o.id,
+        type,
+        delta,
+        balance_after:bal,
+        confirmed_by:'admin'
+      });
+      if(e2){alert('集點寫入失敗：'+e2.message);return;}
+    }
   }
   await loadOrders();
 }
+
 function exportCSV(){
   const rows=[['工單號','下單時間','顧客','電話','球拍','磅數','金額','收款狀態','狀態','線材']];
   ORDERS.forEach(o=>{
