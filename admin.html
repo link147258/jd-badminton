@@ -448,6 +448,21 @@ function parseAddonList(text){
   }).filter(x=>x.name);
 }
 
+async function fetchCurrentPoints(o,cust){
+  try{
+    if(o.customer_id){
+      const {data}=await db.from('customer_points').select('balance').eq('customer_id',o.customer_id).maybeSingle();
+      if(data&&typeof data.balance!=='undefined') return data.balance||0;
+    }
+    const phone=(cust&&cust.phone)||'';
+    if(phone){
+      const {data}=await db.from('customer_points').select('balance').eq('phone',phone).maybeSingle();
+      if(data&&typeof data.balance!=='undefined') return data.balance||0;
+    }
+  }catch(e){}
+  return POINTS[(cust&&cust.phone)||'']||0;
+}
+
 async function fixOldNotes(){
   if(!confirm('會掃描所有工單，把缺少「線材:」格式的舊資料補成新格式，確定執行？')) return;
   const {data:all,error}=await db.from('orders').select('*');
@@ -474,7 +489,7 @@ async function fixOldNotes(){
   await loadOrders();
 }
 
-function printSlip(o,cust){
+async function printSlip(o,cust){
   const note=o.method_note||'';
   const parts=note.split(' | ').filter(Boolean);
   const rackets=parts.filter(p=>/^拍\d+:/.test(p));
@@ -482,7 +497,7 @@ function printSlip(o,cust){
   const other=otherParts.filter(p=>!/^加購[:：]/.test(p)).join(' / ');
   const paid=isPaid(o);
   const phone=cust.phone||'';
-  const pts=POINTS[phone]||0;
+  const pts=await fetchCurrentPoints(o,cust);
   const progress=Math.min(pts,10);
   const d=new Date(o.created_at);
   const created=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
