@@ -77,7 +77,7 @@ pre{white-space:pre-wrap;font-size:13px;line-height:1.8;background:#273449;borde
 
 <h2>4. 集點（店內線 10 送 1）</h2>
 <div class="t">目前累計：<b id="pts">0</b> / 10 次<br>・僅店內線計次，自備線與加購不算。<br>・滿 10 次下次折抵一次線材費。<br>・本次預計增加：<b id="gain">0</b> 次（依店內線拍數）
-<div style="margin-top:10px"><label><input type="checkbox" id="redeem" style="width:auto;margin-right:6px" onchange="upd()">本次使用 10 送 1 折抵（折抵第一支店內線，現場核對）</label></div></div>
+<div style="margin-top:10px"><label><input type="checkbox" id="redeem" style="width:auto;margin-right:6px" onchange="upd()">本次使用 10 送 1 折抵（折抵第一支店內線，該筆不累計，現場核對）</label></div></div>
 
 <h2>5. 聲明與個資</h2>
 <div class="t">
@@ -444,7 +444,7 @@ async function submitOrder(){
     }),
     hasCover?'收拍套：有':'',
     otherNote?'其他備註：'+otherNote:'',
-    redeem?'集點：使用 10 送 1 折抵（現場核對）':'',
+    redeem?'集點：使用 10 送 1 折抵（該筆不累計，現場核對）':'',
     `總額：$${total()}（未稅／到店付款）`,
     over?'⚠️ 有球拍超過 28 磅，需二次確認':''
   ].filter(Boolean);
