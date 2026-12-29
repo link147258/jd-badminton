@@ -57,6 +57,7 @@ table.list tr:last-child td{border-bottom:none}
 .badge.pending{background:#fef3c7;color:#92400e}.badge.accepted{background:#dbeafe;color:#1e40af}
 .badge.stringing{background:#ede9fe;color:#5b21b6}.badge.ready{background:#dcfce7;color:#166534}
 .badge.completed{background:#e5e7eb;color:#374151}.badge.cancelled{background:#fee2e2;color:#991b1b}
+.badge.redeem{background:#ffedd5;color:#9a3412}
 .paybadge{display:inline-block;font-size:14px;font-weight:900;padding:7px 14px;border-radius:10px;white-space:nowrap;border:0;cursor:pointer;letter-spacing:.5px}
 .paybadge.paid{background:#16a34a;color:#fff}
 .paybadge.unpaid{background:#dc2626;color:#fff}
@@ -187,7 +188,7 @@ function buildLayout(){
     <button class="btn-export" onclick="exportCSV()">匯出 CSV</button>
   </div>
   <div class="table-wrap"><table class="list">
-    <thead><tr><th>工單號</th><th>下單時間</th><th>顧客</th><th>球拍 / 內容</th><th>磅數</th><th>金額</th><th>收款狀態</th><th>狀態</th><th>操作</th></tr></thead>
+    <thead><tr><th>工單號</th><th>下單時間</th><th>顧客</th><th>球拍 / 內容</th><th>磅數</th><th>金額</th><th>折抵</th><th>收款狀態</th><th>狀態</th><th>操作</th></tr></thead>
     <tbody id="tbody"></tbody>
   </table></div>`;
   const now=new Date();
@@ -333,14 +334,15 @@ function renderTable(){
     return true;
   });
   const tb=document.getElementById('tbody');
-  if(!arr.length){tb.innerHTML='<tr><td colspan="9" style="text-align:center;color:#6b7c72;padding:24px">目前沒有符合條件的工單</td></tr>';return;}
+  if(!arr.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#6b7c72;padding:24px">目前沒有符合條件的工單</td></tr>';return;}
   tb.innerHTML='';
   arr.forEach(o=>{
     const cust=CUST_MAP[o.customer_id]||{},d=new Date(o.created_at);
     const ds=`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
     const paid=isPaid(o);
+    const redeemBadge=o.redeem_point?`<span class="badge redeem">10送1折抵${isRedeemConfirmed(o)?'（已確認）':''}</span>`:'—';
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td class="mono">${o.order_no||''}</td><td>${ds}</td><td><b>${cust.name||'—'}</b><div class="sub">${cust.phone||''}</div></td><td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td><td>直 ${o.v_tension} / 橫 ${o.h_tension}</td><td class="price">$${o.subtotal||0}</td><td><button class="paybadge ${paid?'paid':'unpaid'}" onclick="togglePaid('${o.id}')">${paid?'已收款':'未收款'}</button></td><td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td><td><div class="actions"></div></td>`;
+    tr.innerHTML=`<td class="mono">${o.order_no||''}</td><td>${ds}</td><td><b>${cust.name||'—'}</b><div class="sub">${cust.phone||''}</div></td><td>${o.racket_brand||''}<div class="sub">${o.racket_model||''}</div></td><td>直 ${o.v_tension} / 橫 ${o.h_tension}</td><td class="price">$${o.subtotal||0}</td><td>${redeemBadge}</td><td><button class="paybadge ${paid?'paid':'unpaid'}" onclick="togglePaid('${o.id}')">${paid?'已收款':'未收款'}</button></td><td><span class="badge ${o.status||''}">${LABEL[o.status]||o.status}</span></td><td><div class="actions"></div></td>`;
     const b=tr.querySelector('.actions');
     if(o.status==='pending'){addBtn(b,'接單','b1',()=>setStatus(o,'accepted'));addBtn(b,'取消','b5',()=>setStatus(o,'cancelled'));}
     else if(o.status==='accepted'){addBtn(b,'開始穿線','b2',()=>setStatus(o,'stringing'));addBtn(b,'退回待處理','back',()=>setStatus(o,'pending'));addBtn(b,'工單列印','bp',()=>printSlip(o,cust));addBtn(b,'標籤','bl',()=>printLabel(o,cust));addBtn(b,'取消','b5',()=>setStatus(o,'cancelled'));}
@@ -421,10 +423,10 @@ async function completeOrder(o){
 }
 
 function exportCSV(){
-  const rows=[['工單號','下單時間','顧客','電話','球拍','磅數','金額','收款狀態','狀態','線材']];
+  const rows=[['工單號','下單時間','顧客','電話','球拍','磅數','金額','折抵','收款狀態','狀態','線材']];
   ORDERS.forEach(o=>{
     const c=CUST_MAP[o.customer_id]||{};
-    rows.push([o.order_no||'',o.created_at||'',c.name||'',c.phone||'',`${o.racket_brand||''} ${o.racket_model||''}`,`直${o.v_tension}/橫${o.h_tension}`,o.subtotal||0,isPaid(o)?'已收款':'未收款',LABEL[o.status]||o.status,parseLineDetail(o)]);
+    rows.push([o.order_no||'',o.created_at||'',c.name||'',c.phone||'',`${o.racket_brand||''} ${o.racket_model||''}`,`直${o.v_tension}/橫${o.h_tension}`,o.subtotal||0,o.redeem_point?'使用10送1':'',isPaid(o)?'已收款':'未收款',LABEL[o.status]||o.status,parseLineDetail(o)]);
   });
   const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a');
